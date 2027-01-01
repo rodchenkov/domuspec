@@ -1,0 +1,135 @@
+# An invented house. It shows what the files look like.
+locations:
+  - id: loc-house
+    name: House
+    kind: house
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-ground-floor
+    name: Ground floor
+    kind: floor
+    parent: loc-house
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-upper-floor
+    name: Upper floor
+    kind: floor
+    parent: loc-house
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-garden
+    name: Garden
+    kind: outdoor
+    parent: loc-house
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-entrance
+    name: Entrance
+    kind: room
+    parent: loc-ground-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-living-room
+    name: Living room
+    kind: room
+    parent: loc-ground-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-kitchen
+    name: Kitchen
+    kind: room
+    parent: loc-ground-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-pantry
+    name: Pantry
+    kind: room
+    parent: loc-kitchen
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-utility-room
+    name: Utility room
+    kind: room
+    parent: loc-ground-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-meter-cabinet
+    name: Meter cabinet
+    kind: spot
+    parent: loc-utility-room
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-landing
+    name: Landing
+    kind: room
+    parent: loc-upper-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-bedroom
+    name: Bedroom
+    kind: room
+    parent: loc-upper-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-study
+    name: Study
+    kind: room
+    parent: loc-upper-floor
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-bathroom
+    name: Bathroom
+    kind: room
+    parent: loc-upper-floor
+    status: active
+    verification: assumed
+    source: owner
+    checked_on: 2027-01-01
+
+  - id: loc-guest-room
+    name: Guest room
+    kind: room
+    parent: loc-upper-floor
+    status: active
+    verification: assumed
+    source: owner
+    checked_on: 2027-01-01

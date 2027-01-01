@@ -1,0 +1,16 @@
+format: 1
+name: Example house
+modules:
+  plan:
+    floors:
+      - location: loc-ground-floor
+        file: plan/ground-floor.drawio.svg
+        verification: verified
+        source: on-site
+        checked_on: 2027-01-01
+      - location: loc-upper-floor
+        file: plan/upper-floor.drawio.svg
+        verification: assumed
+        source: owner
+        checked_on: 2027-01-01
+  electrical: {}
