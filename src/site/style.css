@@ -58,7 +58,12 @@ button.is-selected { background: var(--select); border-color: #b7851b; }
 .plan { display: block; width: 100%; height: auto; max-height: 75vh; }
 .items + .floors .plan { max-height: 42vh; }
 .items + .floors [data-cell-id^="loc-"] { cursor: pointer; }
-.plan .is-highlighted :is(rect, path, polygon, ellipse) { fill: var(--select) !important; }
+/* A selected room turns white, and the layer above the plan colours it together with the furniture in it. */
+.plan .is-highlighted :is(rect, path, polygon, ellipse) { fill: #ffffff !important; }
+.plan .highlight { fill: var(--select); mix-blend-mode: multiply; pointer-events: none; }
+.plan mask :is(rect, path, polygon, ellipse) { fill: #000000 !important; stroke: none !important; }
+.plan mask .is-open :is(rect, path, polygon, ellipse) { fill: #ffffff !important; }
+.plan mask :is(text, image) { display: none; }
 #plan-note { min-height: 1.5rem; color: var(--warn-ink); }
 .rooms { display: flex; flex-wrap: wrap; gap: .4rem; }
 /* Names, walls and furniture lie above the rooms. Clicks go through them to the room. */
