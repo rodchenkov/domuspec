@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 import { afterAll } from 'vitest';
 import { idRef, recordSchema } from '../src/core/schema.js';
 import type { Module } from '../src/core/types.js';
@@ -78,3 +79,20 @@ export function list(name: string, ...records: Record<string, unknown>[]): strin
 
 export const HOME = { id: 'loc-home', kind: 'apartment' };
 export const room = (id: string, extra: Record<string, unknown> = {}) => ({ id, kind: 'room', parent: 'loc-home', ...extra });
+
+export interface TestShape { id: string; width?: number; height?: number; layer?: string; note?: string }
+
+const xml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+/** A plan in the form that draw.io saves, see docs/plan-format.md. */
+export function planSvg(shapes: TestShape[], options: { compressed?: boolean; pictureIds?: string[] } = {}): string {
+  const layers = [...new Set(['layer-rooms', ...shapes.map(s => s.layer ?? 'layer-rooms')])];
+  const cells = shapes.map(({ id, width = 3000, height = 4000, layer = 'layer-rooms', note }) => {
+    const cell = (attributes: string) => `<mxCell ${attributes}parent="${layer}" style="html=0;" vertex="1"><mxGeometry width="${width}" height="${height}" as="geometry"/></mxCell>`;
+    return note ? `<object label="" note="${note}" id="${id}">${cell('')}</object>` : cell(`id="${id}" `);
+  });
+  const model = `<mxGraphModel><root><mxCell id="0"/>${layers.map(l => `<mxCell id="${l}" parent="0"/>`).join('')}${cells.join('')}</root></mxGraphModel>`;
+  const diagram = options.compressed ? deflateRawSync(encodeURIComponent(model)).toString('base64') : model;
+  const picture = (options.pictureIds ?? shapes.map(s => s.id)).map(id => `<g data-cell-id="${id}"><rect width="3000" height="4000"/></g>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9000 9000" content="${xml(`<mxfile><diagram>${diagram}</diagram></mxfile>`)}"><g data-cell-id="0">${picture.join('')}</g></svg>`;
+}
