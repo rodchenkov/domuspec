@@ -1,22 +1,7 @@
 import { expect, test } from 'vitest';
 import { loadHome } from '../../src/core/load.js';
-import { recordSchema, ref } from '../../src/core/schema.js';
-import { HomeError, type Module } from '../../src/core/types.js';
-import { LOCATIONS, makeHome, validHome } from '../helpers.js';
-
-const pipes: Module = {
-  id: 'pipes',
-  title: 'Pipes',
-  registries: [{
-    file: 'inventory/pipes.yaml',
-    lists: [{ name: 'pipes', prefix: 'pipe', references: { location: 'locations' }, acceptedSources: ['owner'], requiredFields: ['location'] }],
-    schema: { type: 'object', properties: { pipes: { type: 'array', items: recordSchema('pipe', ['location'], { location: ref('loc') }) } } },
-  }],
-  check: () => [],
-  progress: () => ({ state: 'not-started', total: 0, verified: 0, missing: [] }),
-  planLinks: () => [],
-  guide: '',
-};
+import { HomeError } from '../../src/core/types.js';
+import { LOCATIONS, makeHome, pipes, validHome } from '../helpers.js';
 
 test('loads locations', () => {
   const home = loadHome(validHome(), []);

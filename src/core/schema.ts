@@ -1,13 +1,11 @@
 const text = { type: 'string', minLength: 1 };
 const slug = '[a-z0-9]+(-[a-z0-9]+)*';
 
-/** `TBD`, or an ID with the prefix. */
-export function ref(prefix: string): object {
-  return { type: 'string', pattern: `^(TBD|${prefix}-${slug})$` };
-}
+/** `TBD`, or an ID. The reference rule checks that it exists in the right list. */
+export const idRef = { type: 'string', pattern: `^(TBD|[a-z]+-${slug})$` };
 
 /** A record with the common fields and those of its registry. */
-export function recordSchema(prefix: string, required: string[], properties: object): object {
+export function recordSchema(required: string[], properties: object): object {
   return {
     type: 'object',
     additionalProperties: false,
