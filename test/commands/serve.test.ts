@@ -3,6 +3,7 @@ import { request } from 'node:http';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { startServer } from '../../src/commands/serve.js';
+import { BUILD_LABEL } from '../../src/core/version.js';
 import { HOME, list, planSvg, room, validHome } from '../helpers.js';
 
 const PLAN = 'drawings/home.drawio.svg';
@@ -41,6 +42,11 @@ test('listens only on this computer by default', async () => {
   expect(log.join()).not.toContain('Everyone in this network');
   expect((await get(url, '/')).body).toContain('Served home');
   expect((await get(url, '/electrical.html')).status).toBe(200);
+});
+
+test('says first which build is running', async () => {
+  const { log } = await serve();
+  expect(log[0]).toBe(BUILD_LABEL);
 });
 
 test('a foreign host name is refused, so that other websites cannot read the site', async () => {

@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org) 24 or later, [Git](https://git-scm.com), 
 empty folder:
 
 ```sh
-npx github:rodchenkov/domuspec#v0.1.1 init --kind apartment
+npx github:rodchenkov/domuspec#v0.2.0 init --kind apartment
 npm install
 npx domuspec serve
 ```
@@ -41,6 +41,7 @@ in `AGENTS.md`, and it finds the next step with `npx domuspec status`.
 | `npx domuspec check` | Looks for mistakes in the files |
 | `npx domuspec build` | Writes the website to the folder `site` |
 | `npx domuspec serve` | Shows the website and updates it after each change |
+| `npx domuspec --version` | Which build of the tool this is. It is also at the bottom of every page |
 
 `serve` is visible only on your computer. With `--lan`, everyone in your network can open it, for example on a phone.
 
@@ -61,6 +62,8 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+Versions and releases are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

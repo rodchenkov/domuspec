@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { sourceProblems } from '../core/rules.js';
 import type { Source } from '../core/types.js';
+import { BUILD_LABEL } from '../core/version.js';
 import { escapeXml } from '../core/xml.js';
 
 export const escapeHtml = escapeXml;
@@ -24,6 +25,7 @@ export function layout({ title, body, script, data }: { title: string; body: str
 </head>
 <body>
 ${body}
+<footer>${escapeHtml(BUILD_LABEL)}</footer>
 ${script ? `<script type="application/json" id="plan-links">${json}</script>\n<script>${script}</script>` : ''}
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "name": "domuspec",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Describe your home in files, see it as a website.",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && node scripts/write-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepare": "npm run build"
