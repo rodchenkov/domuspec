@@ -39,12 +39,74 @@ const selected = () => page.$$eval('[data-item].is-selected', items => items.map
 const note = () => page.textContent('#plan-note');
 const item = (id: string) => page.locator(`[data-item="${id}"]`);
 
+const SELECTED = [255, 209, 102];
+
+/** The colour that a person sees near the upper left corner of a room, away from its walls and its name. */
+async function colorIn(room: string): Promise<number[]> {
+  const shape = page.locator(`.plan [data-cell-id="${room}"] path`).first();
+  await shape.scrollIntoViewIfNeeded();
+  const box = await shape.boundingBox();
+  if (!box) throw new Error(`${room} is not visible`);
+  const clip = { x: Math.round(box.x + box.width * 0.15), y: Math.round(box.y + box.height * 0.15), width: 1, height: 1 };
+  const png = (await page.screenshot({ clip })).toString('base64');
+  const reader = await browser.newPage();
+  const color = await reader.evaluate(async data => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const context = document.createElement('canvas').getContext('2d');
+    context?.drawImage(image, 0, 0);
+    return [...(context?.getImageData(0, 0, 1, 1).data ?? [])].slice(0, 3);
+  }, png);
+  await reader.close();
+  return color;
+}
+
+function expectColor(actual: number[], expected: number[]): void {
+  const close = actual.length === 3 && actual.every((value, i) => Math.abs(value - (expected[i] ?? 0)) <= 2);
+  expect(close, `expected ${expected}, got ${actual}`).toBe(true);
+}
+
 test('a breaker highlights its rooms', async () => {
   await item('pd-kitchen-sockets').click();
   expect(await highlighted()).toEqual(['loc-kitchen', 'loc-pantry']);
   expect(await item('pd-kitchen-sockets').getAttribute('aria-pressed')).toBe('true');
-  const fill = await page.$eval('.plan [data-cell-id="loc-kitchen"] path', path => getComputedStyle(path).fill);
-  expect(fill).toBe('rgb(255, 209, 102)');
+  expectColor(await colorIn('loc-kitchen'), SELECTED);
+});
+
+test('furniture above a room does not hide the highlight', async () => {
+  await page.$eval('.plan [data-cell-id="loc-kitchen"]', room => {
+    const cabinet = room.cloneNode(true) as Element;
+    cabinet.setAttribute('data-cell-id', 'cabinet');
+    cabinet.querySelector('path')?.setAttribute('fill', '#cccccc');
+    room.closest('svg')?.querySelector('[data-cell-id="layer-names"]')?.before(cabinet);
+  });
+  expectColor(await colorIn('loc-kitchen'), [204, 204, 204]);
+  await item('pd-kitchen-sockets').click();
+  expectColor(await colorIn('loc-kitchen'), [204, 167, 82]);
+  await item('pd-kitchen-sockets').click();
+  expectColor(await colorIn('loc-kitchen'), [204, 204, 204]);
+});
+
+test('a room that lies inside the selected one is not highlighted with it', async () => {
+  await page.locator('[data-room="loc-kitchen"]').click();
+  expectColor(await colorIn('loc-kitchen'), SELECTED);
+  expectColor(await colorIn('loc-pantry'), [245, 245, 245]);
+  await page.locator('[data-room="loc-pantry"]').click();
+  expectColor(await colorIn('loc-kitchen'), [245, 245, 245]);
+  expectColor(await colorIn('loc-pantry'), SELECTED);
+});
+
+test('rooms on two floors are highlighted at the same time', async () => {
+  await item('pd-main-switch').click();
+  expectColor(await colorIn('loc-pantry'), SELECTED);
+  expectColor(await colorIn('loc-bathroom'), SELECTED);
+});
+
+test('the highlight is in the right place when the drawing is scaled', async () => {
+  await page.$eval('.plan:has([data-cell-id="loc-kitchen"]) [data-cell-id="0"]', group => group.setAttribute('transform', 'translate(900 700) scale(0.5)'));
+  await page.locator('[data-room="loc-kitchen"]').click();
+  expectColor(await colorIn('loc-kitchen'), SELECTED);
 });
 
 test('an RCD highlights the rooms of everything behind it, on every floor', async () => {
