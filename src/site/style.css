@@ -21,6 +21,7 @@ h3 { font-size: 1.05rem; }
 ul { list-style: none; }
 a { color: var(--accent); }
 header { margin-bottom: 1.25rem; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: .85rem; overflow-wrap: anywhere; }
 .columns { display: grid; gap: 1.5rem; }
 .columns > * { min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 56rem) {

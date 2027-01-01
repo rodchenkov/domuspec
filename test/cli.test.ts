@@ -24,8 +24,9 @@ test('prints the usage without a command, with --help, and for an unknown comman
   expect(unknown.err).toContain('domuspec check');
 });
 
-test('prints the version', async () => {
-  expect((await run(makeHome({}), '--version')).out).toBe(JSON.parse(readFileSync('package.json', 'utf8')).version);
+test('prints the build number', async () => {
+  // The tests run from the source, which was never built.
+  expect((await run(makeHome({}), '--version')).out).toBe(`${JSON.parse(readFileSync('package.json', 'utf8')).version}-dev`);
 });
 
 test('rejects an unknown option', async () => {

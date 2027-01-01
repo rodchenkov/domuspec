@@ -6,7 +6,7 @@ import { startServer } from './commands/serve.js';
 import { loadHome } from './core/load.js';
 import { checkHome } from './core/rules.js';
 import { type Finding, HomeError } from './core/types.js';
-import { INSTALL_SOURCE, VERSION } from './core/version.js';
+import { BUILD, INSTALL_SOURCE } from './core/version.js';
 import { modules } from './modules/index.js';
 import { draftPlan } from './modules/plan/draft.js';
 import { buildSite } from './site/build.js';
@@ -22,7 +22,8 @@ Commands. In the folder of a home, write 'npx' before them.
   domuspec check                         Look for mistakes in the files
   domuspec build                         Write the website to the folder 'site'
   domuspec serve [--lan] [--port 4280]   Show the website and update it after each change
-                                         --lan: also for other devices in the network`;
+                                         --lan: also for other devices in the network
+  domuspec --version                     Which build of the tool this is`;
 
 export interface Io {
   cwd: string;
@@ -54,7 +55,7 @@ async function run(args: string[], io: Io): Promise<number> {
       port: { type: 'string' },
     },
   });
-  if (values.version) return print(io, VERSION);
+  if (values.version) return print(io, BUILD.number);
   if (values.help) return print(io, USAGE);
 
   switch (command) {

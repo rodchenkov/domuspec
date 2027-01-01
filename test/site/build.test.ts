@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { BUILD_LABEL } from '../../src/core/version.js';
 import { buildSite } from '../../src/site/build.js';
 import { HOME, list, makeHome, planSvg, room, validHome } from '../helpers.js';
 
@@ -104,6 +105,11 @@ test('writes "not recorded" for what is unknown or left out', () => {
   expect(page).toContain('rating not recorded');
   expect(page).toContain('cable not recorded');
   expect(page).not.toMatch(/undefined|TBD/);
+});
+
+test('every page ends with the build number', () => {
+  const { index, read } = build();
+  for (const page of [index, read('electrical.html')]) expect(page).toContain(`<footer>${BUILD_LABEL}</footer>`);
 });
 
 test('always warns on the electrical page', () => {

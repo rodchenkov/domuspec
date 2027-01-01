@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
+import { BUILD_LABEL } from '../core/version.js';
 import { buildSite } from '../site/build.js';
 
 const IGNORED = new Set(['site', '.git', 'node_modules']);
@@ -17,6 +18,7 @@ export interface ServeOptions {
 
 /** Builds and serves the site, and builds it again when a file of the home changes. */
 export async function startServer(root: string, { lan, port, log }: ServeOptions): Promise<{ url: string; close(): Promise<void> }> {
+  log(BUILD_LABEL);
   let pages: string[] = [];
   const build = () => {
     const { files, findings } = buildSite(root);
