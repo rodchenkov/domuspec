@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { utimesSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -24,6 +24,16 @@ async function serve(lan = false) {
   const server = await startServer(root, { lan, port: 0, log: line => log.push(line) });
   close = server.close;
   return { root, log, url: server.url };
+}
+/**
+ * Writes the file until the server has noticed it: on macOS the watcher starts in the background and can miss a change
+ * made right after the start. Each try waits longer than the quiet time of the server, so writing again does not hold up the rebuild.
+ */
+async function change(path: string, content: string, noticed: () => unknown) {
+  await vi.waitFor(async () => {
+    writeFileSync(path, content);
+    await vi.waitFor(noticed, { timeout: 1000, interval: 50 });
+  }, { timeout: 4500, interval: 50 });
 }
 /** A raw request: fetch would tidy up the path before sending it. */
 function get(url: string, path: string, host?: string): Promise<{ status: number; body: string }> {
@@ -76,8 +86,7 @@ test.each([
   const { root, url } = await serve();
   const page = file === PLAN ? '/' : '/electrical.html';
   expect((await get(url, page)).body).not.toContain(expected);
-  writeFileSync(join(root, file), content);
-  await vi.waitFor(async () => expect((await get(url, page)).body).toContain(expected), { timeout: 4000, interval: 50 });
+  await change(join(root, file), content, async () => expect((await get(url, page)).body).toContain(expected));
 });
 
 test('its own output does not cause a rebuild', async () => {
@@ -89,10 +98,20 @@ test('its own output does not cause a rebuild', async () => {
   expect(log.length).toBe(before);
 });
 
+// Windows reports a folder on its own, sometimes half a second after a file was written into it.
+// Not on macOS: a touched new folder causes a rebuild there, which is needless but does no harm.
+test.skipIf(process.platform === 'darwin')('a folder without a changed file does not cause a rebuild', async () => {
+  const { root, log } = await serve();
+  await new Promise(resolve => setTimeout(resolve, 600));
+  const before = log.length;
+  utimesSync(join(root, 'drawings'), new Date(), new Date());
+  await new Promise(resolve => setTimeout(resolve, 600));
+  expect(log.length).toBe(before);
+});
+
 test('keeps the last site while home.yaml is broken, and recovers', async () => {
   const { root, url, log } = await serve();
-  writeFileSync(join(root, 'home.yaml'), 'format: [\n');
-  await vi.waitFor(() => expect(log.join('\n')).toContain('home.yaml'), { timeout: 4000, interval: 50 });
+  await change(join(root, 'home.yaml'), 'format: [\n', () => expect(log.join('\n')).toContain('home.yaml'));
   expect((await get(url, '/')).body).toContain('Served home');
   writeFileSync(join(root, 'home.yaml'), files['home.yaml'].replace('Served home', 'Repaired home'));
   await vi.waitFor(async () => expect((await get(url, '/')).body).toContain('Repaired home'), { timeout: 4000, interval: 50 });
