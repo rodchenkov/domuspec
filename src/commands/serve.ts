@@ -1,4 +1,4 @@
-import { readFileSync, watch } from 'node:fs';
+import { readFileSync, statSync, watch } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { networkInterfaces } from 'node:os';
@@ -52,8 +52,10 @@ export async function startServer(root: string, { lan, port, log }: ServeOptions
   const address = await listen(server, port, lan ? '0.0.0.0' : '127.0.0.1');
 
   let timer: NodeJS.Timeout | undefined;
-  const watcher = watch(root, { recursive: true }, (_, file) => {
+  const watcher = watch(root, { recursive: true }, (event, file) => {
     if (file && IGNORED.has(file.split(/[\\/]/)[0] ?? '')) return;
+    // Windows also reports the folder of a changed file, sometimes much later. The file has its own event.
+    if (file && event === 'change' && isFolder(join(root, file))) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       try {
@@ -80,6 +82,14 @@ export async function startServer(root: string, { lan, port, log }: ServeOptions
       await new Promise(resolve => server.close(resolve));
     },
   };
+}
+
+function isFolder(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 function listen(server: Server, port: number, host: string): Promise<AddressInfo> {
