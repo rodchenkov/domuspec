@@ -77,6 +77,8 @@ export interface Home {
 export interface PlanLink {
   itemId: string;
   locations: string[];
+  /** Why there are no locations. */
+  note?: string;
 }
 
 export interface Module {

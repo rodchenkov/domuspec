@@ -2,13 +2,11 @@ import { fileURLToPath } from 'node:url';
 import { countVerified } from '../../core/progress.js';
 import { findCycle, recordError } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress, RecordEntry } from '../../core/types.js';
+import { electricalPage } from './page.js';
+import { recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
 const isActive = (record: RecordEntry) => record.data.status === 'active';
-
-export function recordsOf(home: Home, list: 'boards' | 'protective_devices' | 'circuits'): RecordEntry[] {
-  return home.records.filter(r => r.list === list);
-}
 
 /** The active circuits of the device and of everything that it feeds. */
 export function circuitsBehind(home: Home, deviceId: string): RecordEntry[] {
@@ -26,10 +24,17 @@ function servedBy(circuit: RecordEntry): string[] {
 }
 
 function planLinks(home: Home): PlanLink[] {
-  const devices = recordsOf(home, 'protective_devices').filter(isActive).map(device =>
-    ({ itemId: device.id, locations: [...new Set(circuitsBehind(home, device.id).flatMap(servedBy))] }));
-  const circuits = recordsOf(home, 'circuits').filter(isActive).map(circuit => ({ itemId: circuit.id, locations: servedBy(circuit) }));
-  return [...devices, ...circuits];
+  const link = (itemId: string, circuits: RecordEntry[], unknown: string): PlanLink => {
+    const locations = [...new Set(circuits.flatMap(servedBy))];
+    if (locations.length > 0) return { itemId, locations };
+    return { itemId, locations, note: circuits.length === 0 ? 'No circuits are recorded behind this device.' : unknown };
+  };
+  return [
+    ...recordsOf(home, 'protective_devices').filter(isActive).map(device =>
+      link(device.id, circuitsBehind(home, device.id), 'It is not recorded which rooms the circuits behind this device serve.')),
+    ...recordsOf(home, 'circuits').filter(isActive).map(circuit =>
+      link(circuit.id, [circuit], 'It is not recorded which rooms this circuit serves.')),
+  ];
 }
 
 function check(home: Home): Finding[] {
@@ -78,6 +83,7 @@ export const electricalModule: Module = {
   registries: [electricalRegistry],
   check,
   progress,
+  page: electricalPage,
   planLinks,
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

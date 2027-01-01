@@ -1,0 +1,245 @@
+# An invented installation. Do not use it as a model for a real one.
+boards:
+  - id: board-main
+    name: Main board
+    location: loc-meter-cabinet
+    status: active
+    verification: verified
+    source: owner
+    checked_on: 2027-01-01
+
+protective_devices:
+  - id: pd-main-switch
+    name: Main switch
+    board: board-main
+    position: "1"
+    kind: switch
+    rating: 40 A
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: pd-surge-protection
+    name: Surge protection
+    board: board-main
+    position: "2"
+    kind: spd
+    rating: TBD
+    upstream: pd-main-switch
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-rcd-ground-floor
+    name: Ground floor RCD
+    board: board-main
+    position: "3"
+    kind: rcd
+    rcd_type: A
+    rating: 40 A, 30 mA
+    upstream: pd-main-switch
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: pd-kitchen-sockets
+    name: Kitchen sockets
+    board: board-main
+    position: "4"
+    kind: mcb
+    rating: B16
+    upstream: pd-rcd-ground-floor
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: pd-living-room-sockets
+    name: Living room sockets
+    board: board-main
+    position: "5"
+    kind: mcb
+    rating: B16
+    upstream: pd-rcd-ground-floor
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-ground-floor-lights
+    name: Ground floor lights
+    board: board-main
+    position: "6"
+    kind: mcb
+    rating: B10
+    upstream: pd-rcd-ground-floor
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-rcd-upper-floor
+    name: Upper floor RCD
+    board: board-main
+    position: "7"
+    kind: rcd
+    rcd_type: A
+    rating: 40 A, 30 mA
+    upstream: pd-main-switch
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-bedroom-sockets
+    name: Bedroom and study sockets
+    board: board-main
+    position: "8"
+    kind: mcb
+    rating: B16
+    upstream: pd-rcd-upper-floor
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-bathroom
+    name: Bathroom
+    board: board-main
+    position: "9"
+    kind: mcb
+    rating: B16
+    upstream: pd-rcd-upper-floor
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-upper-floor-lights
+    name: Upper floor lights
+    board: board-main
+    position: "10"
+    kind: mcb
+    rating: B10
+    upstream: pd-rcd-upper-floor
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-garden
+    name: Garden
+    board: board-main
+    position: "11"
+    kind: rcbo
+    rcd_type: A
+    rating: B10, 30 mA
+    upstream: pd-main-switch
+    status: active
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+  - id: pd-reserve
+    name: Reserve
+    board: board-main
+    position: "12"
+    kind: mcb
+    rating: B16
+    status: spare
+    verification: assumed
+    source: photo
+    checked_on: 2027-01-01
+
+circuits:
+  - id: circ-kitchen-sockets
+    name: Kitchen sockets
+    protective_device: pd-kitchen-sockets
+    serves: [loc-kitchen, loc-pantry]
+    loads: Fridge, dishwasher, sockets
+    cable: 3 x 2.5 mm²
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: circ-living-room-sockets
+    name: Living room sockets
+    protective_device: pd-living-room-sockets
+    serves: [loc-living-room, loc-entrance]
+    loads: Sockets
+    cable: 3 x 2.5 mm²
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+
+  - id: circ-meter-cabinet-socket
+    name: Meter cabinet socket
+    protective_device: pd-living-room-sockets
+    serves: [loc-meter-cabinet]
+    loads: Router
+    cable: TBD
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+
+  - id: circ-ground-floor-lights
+    name: Ground floor lights
+    protective_device: pd-ground-floor-lights
+    serves: [loc-entrance, loc-living-room, loc-kitchen, loc-pantry, loc-utility-room]
+    loads: Lights
+    cable: 3 x 1.5 mm²
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+
+  - id: circ-bedroom-sockets
+    name: Bedroom and study sockets
+    protective_device: pd-bedroom-sockets
+    serves: [loc-bedroom, loc-study, loc-guest-room]
+    loads: Sockets
+    cable: 3 x 2.5 mm²
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+    missing: Whether the guest room is on this circuit
+
+  - id: circ-bathroom
+    name: Bathroom
+    protective_device: pd-bathroom
+    serves: [loc-bathroom]
+    loads: Washing machine, socket, mirror
+    cable: TBD
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+
+  - id: circ-upper-floor-lights
+    name: Upper floor lights
+    protective_device: pd-upper-floor-lights
+    serves: [loc-landing, loc-bedroom, loc-study, loc-bathroom, loc-guest-room]
+    loads: Lights
+    cable: 3 x 1.5 mm²
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
+
+  - id: circ-garden
+    name: Garden
+    protective_device: pd-garden
+    serves: [loc-garden]
+    loads: Lights and one socket
+    cable: 3 x 2.5 mm²
+    status: active
+    verification: assumed
+    source: told
+    checked_on: 2027-01-01
