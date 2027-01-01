@@ -1,0 +1,66 @@
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: #ffffff; background-color: light-dark(#ffffff, #121212); color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="16140px" height="5940px" viewBox="0 0 16140 5940" id="ge-svg-6ZseWqS3DKOG4TPBQh0x" content="&lt;mxfile compressed=&quot;false&quot;&gt;&lt;diagram id=&quot;plan&quot; name=&quot;Plan&quot;&gt;xVZNc5swEP01HO3hM3WONUmTQ9tDc+hZBhnUCNYj5MTur+8KViBsnCap3cjMWHq7K63eWwm8KK12d4ptym+Qc+mFfr7zohsvDINF6Pv4b6A9QUmwIKhQIidwAB7Eb06gDS22IufNyFMDSC02YzCDuuaZ7jCKZUrBczOC1iDHy25YwUceBnjImORHbj9FrssOXSSO9z0XRUkrB33iK5Y9Fgq2Na3nhdG6bZ25YnYu8m9KlsOzA0W3XpQqAN31ql3KpeHX8tbFfTlhlWzP1QzDq8Zmqng95ueJyS1t80fvSBPC6pehM/QlW6GstAUTVYOmIM0b3WH9qpDNpHgSddHvoM/MTeAou0bvLeMtZ9xM6HvRci2kTEGCao3ROjE/xBut4JE7lqRtvcWKFZtJSl1Jmo92zpXmO0dhSvWOQ8W12qNL6aia+FbV56EG4h5kVGNFHz3wiB1iwA6J2ROyIYElM9ChZi9RhrWzMd1qV5iTOF+xRmTzDch9ATVu2vRSAJW3iSZLfDD11PcSjE5xFByP5nE/9ufRQXuNQzCY7QifLhkpan5ZgYfSfp/i1xOKf4otSBOFVxagC252/Y6amCyCFc+N1m+rg/9ydP6V2amzdBUcMIvjszDZklWzir/qFvzeO566Vs1Uzg03JY2zmiMNUqTHdDIpCjycNxnGc1RiaYgU+Ob5TIZK5LkJX66h1vRqRPqmlPhKGflDzbxRlnhClfCo3g/KfXEOjVpKX7rzPoLQ+z6fS/AYX47Iv9wbH8Hl0k3pEnQG/jn4xOHwtdXanM/a6PYP&lt;/diagram&gt;&lt;/mxfile&gt;">
+    <style type="text/css">
+        @supports (color: light-dark(#000, #fff)) { #ge-svg-6ZseWqS3DKOG4TPBQh0x { --ge-adaptive-fg: light-dark(#000000, var(--ge-light-color, #ffffff)); } }
+    </style>
+    <defs/>
+    <rect fill="#ffffff" width="100%" height="100%" x="0" y="0" style="fill: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));"/>
+    <g>
+        <g data-cell-id="0">
+            <g data-cell-id="layer-rooms">
+                <g data-cell-id="loc-living">
+                    <g>
+                        <rect x="20" y="920" width="4000" height="5000" fill="#f5f5f5" stroke="#555555" stroke-width="40" pointer-events="all" style="fill: light-dark(rgb(245, 245, 245), rgb(26, 26, 26)); stroke: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));"/>
+                    </g>
+                </g>
+                <g data-cell-id="loc-hall">
+                    <g>
+                        <path d="M 2620 20 L 10020 20 L 10020 2380 L 5086.67 2380 L 5086.67 5920 L 2620 5920 Z" fill="#f5f5f5" stroke="#555555" stroke-width="40" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(245, 245, 245), rgb(26, 26, 26)); stroke: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));"/>
+                    </g>
+                </g>
+                <g data-cell-id="loc-bedroom">
+                    <g>
+                        <rect x="10020" y="920" width="6100" height="5000" fill="#f5f5f5" stroke="#555555" stroke-width="40" pointer-events="all" style="fill: light-dark(rgb(245, 245, 245), rgb(26, 26, 26)); stroke: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));"/>
+                    </g>
+                </g>
+            </g>
+            <g data-cell-id="layer-names">
+                <g data-cell-id="name-living">
+                    <g>
+                        <rect x="220" y="1720" width="2400" height="400" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g fill="#000000" font-family="Helvetica" text-anchor="middle" font-size="250px" style="fill: var(--ge-adaptive-fg, #000000);">
+                            <text x="1420" y="2044">
+                                Living room
+                            </text>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="name-hall">
+                    <g>
+                        <rect x="4220" y="1720" width="2400" height="400" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g fill="#000000" font-family="Helvetica" text-anchor="middle" font-size="250px" style="fill: var(--ge-adaptive-fg, #000000);">
+                            <text x="5420" y="2044">
+                                Hall
+                            </text>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="name-bedroom">
+                    <g>
+                        <rect x="10220" y="1720" width="2400" height="400" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g fill="#000000" font-family="Helvetica" text-anchor="middle" font-size="250px" style="fill: var(--ge-adaptive-fg, #000000);">
+                            <text x="11420" y="2044">
+                                Bedroom
+                            </text>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
