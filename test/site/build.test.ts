@@ -91,6 +91,21 @@ test('marks unverified records with source and date', () => {
   expect(page).toContain('verified: on-site, 2027-01-01');
 });
 
+test('shows errors on the page of a module too, and no verified mark without an accepted source', () => {
+  const { read } = build({ 'inventory/electrical.yaml': ELECTRICAL.replace('"verification":"verified","source":"on-site"', '"verification":"verified","source":"told"') });
+  const page = read('electrical.html');
+  expect(page).toContain('Errors in the files: 1');
+  expect(page).toContain('not verified: told, 2027-01-01');
+  expect(page).not.toMatch(/[^t] verified: told|>verified: told/);
+});
+
+test('writes "not recorded" for what is unknown or left out', () => {
+  const page = build({ 'inventory/electrical.yaml': ELECTRICAL.replace(',"rating":"B16"', '') }).read('electrical.html');
+  expect(page).toContain('rating not recorded');
+  expect(page).toContain('cable not recorded');
+  expect(page).not.toMatch(/undefined|TBD/);
+});
+
 test('always warns on the electrical page', () => {
   expect(build().read('electrical.html')).toContain('Do not rely on this page for electrical work.');
 });

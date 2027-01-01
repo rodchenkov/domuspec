@@ -1,17 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { init } from './commands/init.js';
 import { startServer } from './commands/serve.js';
 import { loadHome } from './core/load.js';
 import { checkHome } from './core/rules.js';
 import { type Finding, HomeError } from './core/types.js';
-import { VERSION } from './core/version.js';
+import { INSTALL_SOURCE, VERSION } from './core/version.js';
 import { modules } from './modules/index.js';
 import { draftPlan } from './modules/plan/draft.js';
 import { buildSite } from './site/build.js';
 
 const USAGE = `DomuSpec describes a home in files and shows it as a website. It does not control the home.
+
+Commands. In the folder of a home, write 'npx' before them.
 
   domuspec init --kind apartment|house   Create the files of a new home
   domuspec status                        What is filled in, and what comes next
@@ -84,15 +86,24 @@ const errorsIn = (findings: Finding[]) => findings.filter(f => f.level === 'erro
 
 function start(io: Io, kind: string | undefined): number {
   if (kind !== 'apartment' && kind !== 'house') {
-    throw new Error("What is the home? Run 'domuspec init --kind apartment' or 'domuspec init --kind house'.");
+    throw new Error("What is the home? Add '--kind apartment' or '--kind house'.");
   }
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const { created, kept } = init(io.cwd, kind, today);
   created.forEach(file => io.out(`Created ${file}`));
   kept.forEach(file => io.out(`Kept ${file}, because it was already there`));
-  if (kept.includes('package.json')) io.out('Add the tool to it: npm install --save-dev --save-exact domuspec');
-  return print(io, "\nKeep this folder private. Next: 'npx domuspec status', or ask your AI assistant to go on.");
+  if (!hasTool(io.cwd)) io.out(`Add the tool to package.json: npm install --save-dev ${INSTALL_SOURCE}`);
+  return print(io, "\nKeep this folder private. Next: 'npm install', then 'npx domuspec status', or ask your AI assistant to go on.");
+}
+
+function hasTool(root: string): boolean {
+  try {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    return Boolean(dependencies?.domuspec ?? devDependencies?.domuspec);
+  } catch {
+    return false;
+  }
 }
 
 function check(io: Io): number {

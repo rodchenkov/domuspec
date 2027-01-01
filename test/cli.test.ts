@@ -48,8 +48,16 @@ test('init reports what it created and what it kept', async () => {
   expect(code).toBe(0);
   expect(out).toContain('Created home.yaml');
   expect(out).toContain('Kept package.json');
-  expect(out).toContain('npm install --save-dev --save-exact domuspec');
-  expect(out).toContain('domuspec status');
+  expect(out).toMatch(/npm install --save-dev github:rodchenkov\/domuspec#v\d/);
+  expect(out).toContain('npx domuspec status');
+});
+
+test('init does not ask to add the tool when package.json already has it', async () => {
+  for (const field of ['dependencies', 'devDependencies']) {
+    const root = makeHome({ 'package.json': JSON.stringify({ [field]: { domuspec: 'file:../domuspec.tgz' } }) });
+    expect((await run(root, 'init', '--kind', 'house')).out).not.toContain('--save-dev');
+  }
+  expect((await run(makeHome({ 'package.json': 'broken' }), 'init', '--kind', 'house')).out).toContain('--save-dev');
 });
 
 test('check prints level, file, ID and message, and fails on errors', async () => {
@@ -67,9 +75,9 @@ test('check succeeds with warnings', async () => {
   expect(code).toBe(0);
 });
 
-test('every command that needs a home says how to start one', async () => {
+test('every command that needs a home says how to start one, without a command that may not exist', async () => {
   for (const args of [['check'], ['status'], ['build'], ['plan', 'draft', 'a.yaml'], ['serve']]) {
-    expect(await run(makeHome({}), ...args)).toMatchObject({ code: 1, err: expect.stringContaining("Run 'domuspec init'") });
+    expect(await run(makeHome({}), ...args)).toMatchObject({ code: 1, err: expect.stringContaining("Start a new home with the command 'init'.") });
   }
 });
 

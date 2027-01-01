@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { SUPPORTED_FORMAT } from '../core/config.js';
-import { VERSION } from '../core/version.js';
+import { INSTALL_SOURCE } from '../core/version.js';
 import { createPlanSvg } from '../modules/plan/draft.js';
 
 const template = (name: string) => readFileSync(new URL(`../templates/${name}`, import.meta.url), 'utf8');
@@ -29,7 +29,7 @@ modules:
     source: owner
     checked_on: ${today}
 `,
-    'package.json': `${JSON.stringify({ name: 'my-home', private: true, devDependencies: { domuspec: VERSION } }, null, 2)}\n`,
+    'package.json': `${JSON.stringify({ name: 'my-home', private: true, devDependencies: { domuspec: INSTALL_SOURCE } }, null, 2)}\n`,
     'plan/template.drawio.svg': createPlanSvg([]),
   };
   const names = Object.keys(files);

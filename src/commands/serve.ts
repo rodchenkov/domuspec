@@ -22,7 +22,7 @@ export async function startServer(root: string, { lan, port, log }: ServeOptions
     const { files, findings } = buildSite(root);
     pages = files;
     const errors = findings.filter(f => f.level === 'error').length;
-    log(`Built the site${errors > 0 ? ` with ${errors} error${errors === 1 ? '' : 's'}, see 'domuspec check'` : ''}.`);
+    log(`Built the site${errors > 0 ? ` with ${errors} error${errors === 1 ? '' : 's'}, see 'npx domuspec check'` : ''}.`);
   };
   build();
 

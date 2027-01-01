@@ -79,6 +79,19 @@ test('a device with nothing behind it, and a circuit with unknown rooms, have an
   expect(linkOf('circ-c', result)).toEqual([]);
 });
 
+test('says when only some of the rooms are known', () => {
+  const result = inspect(DEVICES, [...CIRCUITS, circuit('circ-c', 'pd-a', 'TBD'), circuit('circ-d', 'pd-b', ['loc-bath', 'TBD'])]);
+  const note = (id: string) => result.links.find(l => l.itemId === id)?.note;
+  expect(note('pd-rcd')).toBe('The rooms of 2 of the 4 circuits behind this device are not fully recorded.');
+  expect(note('circ-d')).toBe('Not all rooms of this circuit are recorded.');
+  expect(note('circ-a')).toBeUndefined();
+});
+
+test('a required field that is left out counts as unknown', () => {
+  const { progress } = inspect([RCD, device('pd-a', '2', { rating: undefined })], [circuit('circ-a', 'pd-a', ['loc-bath'])]);
+  expect(progress).toMatchObject({ state: 'in-progress', missing: ['protective devices: rating unknown for 1'] });
+});
+
 test('retired circuits and devices have no link', () => {
   const result = inspect([...DEVICES, device('pd-old', '4', { status: 'retired' })], [circuit('circ-a', 'pd-a', ['loc-bath'], { status: 'retired' })]);
   expect(linkOf('pd-a', result)).toEqual([]);

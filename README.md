@@ -19,13 +19,12 @@ Try it with the invented house in `example/`.
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 24 or later, and an AI assistant that can edit files, such as Claude Code. In a new,
+You need [Node.js](https://nodejs.org) 24 or later, [Git](https://git-scm.com), and an AI assistant that can edit files, such as Claude Code. In a new,
 empty folder:
 
 ```sh
-npm init -y
-npm install --save-dev github:rodchenkov/domuspec
-npx domuspec init --kind apartment
+npx github:rodchenkov/domuspec#v0.1.0 init --kind apartment
+npm install
 npx domuspec serve
 ```
 

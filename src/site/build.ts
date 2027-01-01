@@ -18,7 +18,7 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
   const floors = loadFloors(home);
 
   const pages = new Map([['index.html', homePage(home, floors, findings, isPresent)]]);
-  for (const module of modules) if (module.page && isPresent(module)) pages.set(pageName(module), modulePage(home, module, floors));
+  for (const module of modules) if (module.page && isPresent(module)) pages.set(pageName(module), modulePage(home, module, floors, findings));
 
   mkdirSync(outDir, { recursive: true });
   for (const [name, content] of pages) writeFileSync(join(outDir, name), content);
@@ -62,12 +62,13 @@ function findingList(findings: Finding[]): string {
   return list('error', 'Errors in the files') + list('warning', 'Warnings');
 }
 
-function modulePage(home: Home, module: Module, floors: Floor[]): string {
+function modulePage(home: Home, module: Module, floors: Floor[], findings: Finding[]): string {
   const { state, missing } = module.progress(home);
   const notes = missing.length > 0 ? `<ul class="missing">${missing.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul>` : '';
   return layout({
     title: `${module.title} - ${home.config.name}`,
     body: `<header><p><a href="index.html">${escapeHtml(home.config.name)}</a></p><h1>${escapeHtml(module.title)}</h1></header>
+${findingList(findings)}
 <main class="columns">
 <section class="items">${state === 'not-started' ? '<p>Nothing is recorded yet.</p>' : notes + (module.page?.(home) ?? '')}</section>
 <section class="floors"><p id="plan-note" role="status"></p>${planPictures(home, floors)}${roomList(home, floors)}</section>

@@ -29,7 +29,7 @@ test('accepts a module that was named without settings, and no modules at all', 
 test('reports a missing home.yaml', () => {
   const { config, findings } = loadConfig(makeHome({}), ['plan']);
   expect(config).toBeUndefined();
-  expect(findings[0]?.message).toContain('domuspec init');
+  expect(findings[0]?.message).toContain("command 'init'");
 });
 
 test('reports a home.yaml that is not YAML, or has no format or name', () => {

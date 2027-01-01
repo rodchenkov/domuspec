@@ -23,17 +23,30 @@ function servedBy(circuit: RecordEntry): string[] {
   return Array.isArray(serves) ? serves.filter((id): id is string => typeof id === 'string' && id !== 'TBD') : [];
 }
 
+function hasUnknownRooms(circuit: RecordEntry): boolean {
+  const { serves } = circuit.data;
+  return !Array.isArray(serves) || serves.includes('TBD');
+}
+
 function planLinks(home: Home): PlanLink[] {
-  const link = (itemId: string, circuits: RecordEntry[], unknown: string): PlanLink => {
-    const locations = [...new Set(circuits.flatMap(servedBy))];
-    if (locations.length > 0) return { itemId, locations };
-    return { itemId, locations, note: circuits.length === 0 ? 'No circuits are recorded behind this device.' : unknown };
-  };
+  const locationsOf = (circuits: RecordEntry[]) => [...new Set(circuits.flatMap(servedBy))];
+  const link = (itemId: string, locations: string[], note: string | undefined): PlanLink => ({ itemId, locations, ...(note && { note }) });
   return [
-    ...recordsOf(home, 'protective_devices').filter(isActive).map(device =>
-      link(device.id, circuitsBehind(home, device.id), 'It is not recorded which rooms the circuits behind this device serve.')),
-    ...recordsOf(home, 'circuits').filter(isActive).map(circuit =>
-      link(circuit.id, [circuit], 'It is not recorded which rooms this circuit serves.')),
+    ...recordsOf(home, 'protective_devices').filter(isActive).map(device => {
+      const circuits = circuitsBehind(home, device.id);
+      const locations = locationsOf(circuits);
+      const open = circuits.filter(hasUnknownRooms).length;
+      const note = circuits.length === 0 ? 'No circuits are recorded behind this device.'
+        : locations.length === 0 ? 'It is not recorded which rooms the circuits behind this device serve.'
+          : open > 0 ? `The rooms of ${open} of the ${circuits.length} circuits behind this device are not fully recorded.` : undefined;
+      return link(device.id, locations, note);
+    }),
+    ...recordsOf(home, 'circuits').filter(isActive).map(circuit => {
+      const locations = locationsOf([circuit]);
+      const note = locations.length === 0 ? 'It is not recorded which rooms this circuit serves.'
+        : hasUnknownRooms(circuit) ? 'Not all rooms of this circuit are recorded.' : undefined;
+      return link(circuit.id, locations, note);
+    }),
   ];
 }
 
@@ -69,7 +82,7 @@ function progress(home: Home): Progress {
     const own = records.filter(r => r.list === name);
     if (own.length === 0) return [`No ${title} yet`];
     return requiredFields.flatMap(field => {
-      const unknown = own.filter(r => [r.data[field]].flat().includes('TBD')).length;
+      const unknown = own.filter(r => [r.data[field] ?? 'TBD'].flat().includes('TBD')).length;
       return unknown > 0 ? [`${title}: ${field.replaceAll('_', ' ')} unknown for ${unknown}`] : [];
     });
   });

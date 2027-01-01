@@ -30,5 +30,6 @@ function cleanAttributes(element: Element): void {
 
 /** The location itself, or its nearest parent that has a shape. */
 export function resolveShape(home: Home, location: string, shapes: Set<string>): string | undefined {
+  if (shapes.has(location)) return location;
   return ancestors(home, location).find(id => shapes.has(id));
 }

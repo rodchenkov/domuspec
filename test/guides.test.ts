@@ -41,6 +41,13 @@ test('someone who copies the examples of the guides gets a home without errors',
   expect((await run(root, 'status')).text).toContain('Floor plan: filled');
 });
 
+test('the README installs this version and asks for what is needed', () => {
+  const readme = text('README.md');
+  expect(readme).toContain(`npx github:rodchenkov/domuspec#v${JSON.parse(text('package.json')).version} init --kind apartment`);
+  expect(readme).toContain('git-scm.com');
+  expect(readme).not.toContain('npm init');
+});
+
 test('no example in a guide claims to be verified', () => {
   for (const block of modules.flatMap(m => yamlBlocks(m.id))) {
     expect(parse(block)).toBeTruthy();

@@ -23,3 +23,8 @@ test('a location without a shape uses its nearest parent', () => {
   expect(resolveShape(home, 'loc-board', shapes)).toBe('loc-a');
   expect(resolveShape(home, 'loc-garden', shapes)).toBeUndefined();
 });
+
+test('a shape is found even when the locations cannot be read', () => {
+  const home = loadHome(validHome({ 'inventory/locations.yaml': 'locations: [\n' }), []);
+  expect(resolveShape(home, 'loc-a', new Set(['loc-a']))).toBe('loc-a');
+});

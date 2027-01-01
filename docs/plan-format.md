@@ -41,4 +41,4 @@ The picture is moved so that it starts at 0. Its coordinates are therefore not t
 ## Editing a polygon
 
 Pulling a corner of the frame stretches the whole room, and its inner corners move in proportion. To move one corner, draw.io
-has the command Edit Polygon for this shape. It was found in the code of the extension and has not been tried.
+has the command Edit Polygon for this shape. It was tried in the VS Code extension and is comfortable.

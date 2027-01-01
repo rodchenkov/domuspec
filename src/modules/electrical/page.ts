@@ -1,6 +1,7 @@
 import type { Home, RecordEntry } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
 import { recordsOf } from './records.js';
+import { electricalRegistry } from './schema.js';
 
 const KINDS: Record<string, string> = { mcb: 'Breaker', rcd: 'RCD', rcbo: 'RCBO', switch: 'Main switch', spd: 'Surge protection', TBD: 'Kind unknown' };
 
@@ -12,7 +13,7 @@ export function electricalPage(home: Home): string {
   const boards = recordsOf(home, 'boards').filter(shown);
 
   const onBoards = boards.map(board => `<section class="board"><h2>${escapeHtml(board.data.name)}</h2>
-${sourceMark(board.data)}
+${markOf(board)}
 ${deviceList(home, devices.filter(d => d.data.board === board.id), circuits)}</section>`);
   const known = new Set(boards.map(b => b.id));
   const elsewhere = devices.filter(d => !known.has(String(d.data.board)));
@@ -27,9 +28,9 @@ function deviceList(home: Home, devices: RecordEntry[], circuits: RecordEntry[])
   const items = devices.map(device => {
     const { position, kind, rating, rcd_type: rcdType } = device.data;
     const own = circuits.filter(c => c.data.protective_device === device.id);
-    const facts = [KINDS[String(kind)] ?? kind, rating, rcdType && `type ${rcdType}`].filter(Boolean).map(escapeHtml).join(' · ');
-    return `<li class="device"><span class="position">${escapeHtml(position)}</span><div>
-${nameOf(device)}<p class="facts">${facts}</p>${sourceMark(device.data)}
+    const facts = [KINDS[String(kind ?? 'TBD')] ?? kind, known('rating', rating), rcdType && known('type', rcdType, 'type ')].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<li class="device"><span class="position">${escapeHtml(isUnknown(position) ? '?' : position)}</span><div>
+${nameOf(device)}<p class="facts">${facts}</p>${markOf(device)}
 ${own.length > 0 ? `<ul class="circuits">${own.map(c => circuitItem(home, c)).join('')}</ul>` : ''}</div></li>`;
   });
   return `<ul class="devices">${items.join('\n')}</ul>`;
@@ -37,9 +38,9 @@ ${own.length > 0 ? `<ul class="circuits">${own.map(c => circuitItem(home, c)).jo
 
 function circuitItem(home: Home, circuit: RecordEntry): string {
   const { serves, loads, cable } = circuit.data;
-  const names = [serves].flat().map(id => home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id);
-  return `<li>${nameOf(circuit)}<p class="facts">${escapeHtml(loads)} · cable ${escapeHtml(cable)}</p>
-<p class="facts">Rooms: ${names.map(escapeHtml).join(', ')}</p>${sourceMark(circuit.data)}</li>`;
+  const names = [serves ?? 'TBD'].flat().map(id => id === 'TBD' ? 'not recorded' : home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id);
+  return `<li>${nameOf(circuit)}<p class="facts">${escapeHtml(known('loads', loads))} · ${escapeHtml(known('cable', cable, 'cable '))}</p>
+<p class="facts">Rooms: ${names.map(escapeHtml).join(', ')}</p>${markOf(circuit)}</li>`;
 }
 
 /** Only active items can be selected, because only they have a link to the plan. */
@@ -47,4 +48,14 @@ function nameOf({ id, data }: RecordEntry): string {
   const name = escapeHtml(data.name ?? id);
   if (data.status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" aria-pressed="false">${name}</button>`;
   return `<span class="inactive">${name} (${escapeHtml(data.status)})</span>`;
+}
+
+const isUnknown = (value: unknown) => value === undefined || value === null || value === 'TBD';
+
+function known(field: string, value: unknown, prefix = ''): string {
+  return isUnknown(value) ? `${field} not recorded` : `${prefix}${value}`;
+}
+
+function markOf(record: RecordEntry): string {
+  return sourceMark(record.data, electricalRegistry.lists.find(l => l.name === record.list)?.acceptedSources ?? []);
 }

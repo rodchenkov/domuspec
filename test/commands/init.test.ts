@@ -29,11 +29,11 @@ test('never overwrites', () => {
   expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe('my rules');
 });
 
-test('pins the exact version of the tool', () => {
+test('pins the exact version of the tool, from its repository', () => {
   const root = makeHome({});
   init(root, 'apartment', '2027-01-01');
   const created = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  expect(created).toMatchObject({ private: true, devDependencies: { domuspec: version } });
+  expect(created).toMatchObject({ private: true, devDependencies: { domuspec: `github:rodchenkov/domuspec#v${version}` } });
 });
 
 test('keeps the site and the dependencies out of Git', () => {

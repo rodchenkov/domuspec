@@ -12,7 +12,7 @@ export function loadConfig(root: string, moduleIds: string[]): { config?: HomeCo
 
   const path = join(root, FILE);
   if (!existsSync(path)) {
-    report("There is no home.yaml in this folder. Run 'domuspec init' to start a new home.");
+    report("There is no home.yaml in this folder. Start a new home with the command 'init'.");
     return { findings };
   }
   let data: Record<string, unknown>;
