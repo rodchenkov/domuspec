@@ -1,0 +1,2 @@
+commit: $Format:%H$
+tag: $Format:%(describe:tags=true)$

@@ -18,7 +18,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && node scripts/write-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepare": "npm run build"
