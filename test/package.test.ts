@@ -20,4 +20,6 @@ test('the packed tool works in an empty folder', () => {
   sh('npx domuspec build', root);
   expect(existsSync(join(root, 'site/index.html'))).toBe(true);
   expect(readFileSync(join(root, 'site/index.html'), 'utf8')).toContain(label);
+  // The icons may be passed on only together with their licence.
+  expect(existsSync(join(root, 'node_modules/domuspec/dist/site/icons/LICENSE.md'))).toBe(true);
 }, 180_000);

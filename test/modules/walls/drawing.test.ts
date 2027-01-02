@@ -92,7 +92,7 @@ test('a wall on the page has its sizes, its source and its free pieces', () => {
   expect(html).toContain('4500 x 2600');
   expect(html).toContain('verified: on-site, 2027-01-01');
   expect(html).toContain('Free wall, without trim: 900, 1200');
-  expect(html).toContain('<button type="button" data-item="wall-a" aria-pressed="false">Garden wall</button>');
+  expect(html).toContain('<button type="button" data-item="wall-a" data-name="Garden wall" aria-pressed="false">Garden wall</button>');
   expect(page(wall({ openings: [] }))).not.toContain('without trim');
   expect(page(wall(GUESS))).toContain('~4500 x ~2600');
 });
@@ -109,7 +109,7 @@ test('shows the known sizes as text when there is no drawing', () => {
   expect(html).toContain('length not recorded');
   expect(html).toContain('height 2600');
   expect(html).toContain('Not on the drawing: opening from 900 to 3300, bottom 0, top 2300.');
-  expect(html).not.toContain('<svg');
+  expect(html).not.toContain('wall-drawing');
 });
 
 test('says why an opening is not sure', () => {
@@ -193,5 +193,44 @@ test('wrong types and impossible sizes do not stop the build', () => {
   ];
   const root = homeWith(...broken);
   expect(buildSite(root).findings.length).toBeGreaterThan(0);
-  expect(readFileSync(join(root, 'site/walls.html'), 'utf8')).not.toMatch(/undefined|NaN/);
+  expect(readFileSync(join(root, 'site/walls.html'), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '')).not.toMatch(/undefined|NaN/);
+});
+
+test('the mark beside a wall speaks for its openings too', () => {
+  const sure = { verification: 'verified', source: 'on-site' };
+  const guessed = { from: 900, to: 1800, bottom: 0, top: 2000, verification: 'assumed', source: 'owner', checked_on: '2027-01-01' };
+  const mark = (html: string) => html.match(/class="sure [^>]*aria-label="([^"]*)"/)?.[1];
+  expect(mark(page(wall({ ...sure, openings: [] })))).toBe('verified');
+  expect(mark(page(wall({ ...sure, openings: [guessed] })))).toBe('not verified');
+  // Not recorded openings: nobody can say that the wall is complete.
+  expect(mark(page(wall({ ...sure, openings: undefined })))).toBe('not verified');
+  const unsure = page(wall({ verification: 'assumed', source: 'owner' }));
+  expect(mark(unsure)).toBe('not verified');
+  expect(unsure).toContain('not verified: owner, 2027-01-01');
+});
+
+test('a room is summed up by its walls, or by where they are recorded', () => {
+  const summary = (room: string, ...walls: Data[]) => wallsModule.roomSummary?.of(load(...walls), room, [room]) ?? '';
+  const html = summary('loc-a', wall({ name: 'Wall <b>' }), wall({ id: 'wall-old', name: 'Old', status: 'retired' }), wall({ id: 'wall-c', name: 'Guess', ...GUESS, openings: [] }));
+  expect(html).toContain('Wall &#60;b&#62;');
+  expect(html).toContain('~4500 x ~2600');
+  expect(html).not.toContain('Old');
+  expect(html).toContain('href="walls.html#loc-a"');
+  expect(summary('loc-inner', wall())).toMatch(/This room is inside .*Living room/);
+  expect(summary('loc-b', wall())).toBe('');
+});
+
+test.each([
+  ['an unknown length', { length: 'TBD' }],
+  ['a malformed height', { height: 'high' }],
+  ['an opening with an unknown edge', { openings: [{ ...OPENING, to: 'TBD' }] }],
+  ['a filling with an unknown edge', { openings: [{ ...OPENING, fillings: [{ kind: 'door', from: 900, to: 'TBD', bottom: 0, top: 2300 }] }] }],
+  ['a filling of an unknown kind', { openings: [{ ...OPENING, fillings: [{ ...OPENING.fillings[0], kind: 'TBD' }] }] }],
+  ['an opening beyond the wall', { openings: [{ ...OPENING, to: 5000 }] }],
+  ['something missing', { missing: 'The height behind the cupboard' }],
+  ['something missing in an opening', { openings: [{ ...OPENING, ...SURE, missing: 'The trim' }] }],
+])('a wall with %s has no tick and does not count as verified', (_what, extra) => {
+  expect(page(wall())).toContain('is-verified" role="img"');
+  expect(page(wall(extra))).not.toContain('is-verified" role="img"');
+  expect(wallsModule.progress(load(wall(extra))).verified).toBe(0);
 });

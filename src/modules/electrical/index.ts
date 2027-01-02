@@ -2,8 +2,8 @@ import { fileURLToPath } from 'node:url';
 import { countVerified } from '../../core/progress.js';
 import { findCycle, recordError } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress, RecordEntry } from '../../core/types.js';
-import { electricalPage } from './page.js';
-import { recordsOf } from './records.js';
+import { breakersOf, electricalPage } from './page.js';
+import { lacks, recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
 const isActive = (record: RecordEntry) => record.data.status === 'active';
@@ -39,7 +39,8 @@ function planLinks(home: Home): PlanLink[] {
       const note = circuits.length === 0 ? 'No circuits are recorded behind this device.'
         : locations.length === 0 ? 'It is not recorded which rooms the circuits behind this device serve.'
           : open > 0 ? `The rooms of ${open} of the ${circuits.length} circuits behind this device are not fully recorded.` : undefined;
-      return link(device.id, locations, note);
+      const own = circuits.filter(c => c.data.protective_device === device.id);
+      return { ...link(device.id, locations, note), parts: own.map(c => c.id) };
     }),
     ...recordsOf(home, 'circuits').filter(isActive).map(circuit => {
       const locations = locationsOf([circuit]);
@@ -71,7 +72,7 @@ function check(home: Home): Finding[] {
 
 function progress(home: Home): Progress {
   const records = electricalRegistry.lists.flatMap(({ name }) => home.records.filter(r => r.list === name && isActive(r)));
-  const counts = countVerified(records);
+  const counts = countVerified(records, electricalRegistry);
   if (home.unreadable.includes(electricalRegistry.file)) {
     return { state: 'in-progress', ...counts, missing: [`${electricalRegistry.file} cannot be read`] };
   }
@@ -82,7 +83,7 @@ function progress(home: Home): Progress {
     const own = records.filter(r => r.list === name);
     if (own.length === 0) return [`No ${title} yet`];
     return requiredFields.flatMap(field => {
-      const unknown = own.filter(r => [r.data[field] ?? 'TBD'].flat().includes('TBD')).length;
+      const unknown = own.filter(r => lacks(r, field)).length;
       return unknown > 0 ? [`${title}: ${field.replaceAll('_', ' ')} unknown for ${unknown}`] : [];
     });
   });
@@ -93,10 +94,12 @@ function progress(home: Home): Progress {
 export const electricalModule: Module = {
   id: 'electrical',
   title: 'Electrical',
+  icon: 'lightning-bolt',
   registries: [electricalRegistry],
   check,
   progress,
   page: electricalPage,
   planLinks,
+  roomSummary: { title: 'Breakers', of: breakersOf },
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

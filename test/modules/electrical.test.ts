@@ -35,6 +35,35 @@ test('a complete board has no findings and is filled', () => {
   expect(progress).toEqual({ state: 'filled', total: 6, verified: 0, missing: [] });
 });
 
+test('a source that is not enough does not count as verified', () => {
+  const told = { verification: 'verified', source: 'owner' };
+  expect(inspect([device('pd-a', '1', told)], [circuit('circ-a', 'pd-a', ['loc-kitchen'], told)]).progress).toMatchObject({ verified: 0 });
+});
+
+test('a room also lists what is recorded for the home around it, and says so', () => {
+  const summary = (circuits: Data[]) => electricalModule.roomSummary?.of(inspect(DEVICES, circuits).home, 'loc-kitchen', ['loc-kitchen']) ?? '';
+  const around = summary([circuit('circ-a', 'pd-a', ['loc-home'])]);
+  expect(around).toContain('href="electrical.html#pd-a"');
+  expect(around).toContain("recorded for 'A name'");
+  expect(summary([circuit('circ-a', 'pd-a', ['loc-home']), circuit('circ-b', 'pd-a', ['loc-kitchen'])])).not.toContain('recorded for');
+  expect(summary([circuit('circ-x', 'TBD', ['loc-home'])])).toContain("recorded for 'A name'");
+});
+
+test('a room is summed up by the breakers whose own circuits serve it', () => {
+  const summary = (devices: Data[], circuits: Data[], places = ['loc-kitchen']) => electricalModule.roomSummary?.of(inspect(devices, circuits).home, 'loc-kitchen', places) ?? '';
+  const named = [RCD, device('pd-a', '2', { name: 'Oven <1>', upstream: 'pd-rcd' }), device('pd-b', '3', { name: 'Bath' })];
+  expect(summary(named, CIRCUITS)).toContain('Oven &#60;1&#62;');
+  expect(summary(named, CIRCUITS)).toContain('href="electrical.html#pd-a"');
+  expect(summary(named, CIRCUITS)).not.toMatch(/pd-rcd|Bath/);
+  expect(summary(named, CIRCUITS, ['loc-kitchen', 'loc-bath'])).toContain('Bath');
+  const loose = summary(named, [circuit('circ-x', 'TBD', ['loc-kitchen'], { name: 'Hob' })]);
+  expect(loose).toContain('Hob');
+  expect(loose).toContain('breaker not recorded');
+  expect(loose).toContain('href="electrical.html#circ-x"');
+  expect(summary(named, [circuit('circ-x', 'pd-a', ['loc-kitchen'], { status: 'retired' })])).toBe('');
+  expect(summary(named, [circuit('circ-x', 'pd-a', 'TBD')])).toBe('');
+});
+
 test('two active devices at one position are an error', () => {
   expect(inspect([...DEVICES, device('pd-c', '2')]).brief).toEqual(['error electrical-position pd-c']);
   expect(inspect([...DEVICES, device('pd-c', '2', { status: 'retired' })]).brief).toEqual([]);

@@ -121,7 +121,7 @@ test('says when the file cannot be read', () => {
 
 test('links each active wall with its room', () => {
   expect(inspect(wall(), other({ status: 'retired' }), wall({ id: 'wall-c', room: 'TBD' })).links).toEqual([
-    { itemId: 'wall-a', locations: ['loc-a'] },
+    { itemId: 'wall-a', locations: ['loc-a'], room: 'loc-a' },
     { itemId: 'wall-c', locations: [], note: 'It is not recorded in which room this wall is.' },
   ]);
 });

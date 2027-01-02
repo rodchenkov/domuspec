@@ -13,6 +13,7 @@ floor plan. **It documents your home; it does not control it.**
 
 - **A floor plan** in draw.io, in real millimetres, where every room is known by name
 - **Modules**, filled in one after another. Today: floor plan, walls and electrical. A home skips what it does not have
+- **A website** that shows everything about the room you choose: its walls, its breakers, and how sure that is
 - **An honest status:** what is missing, and what nobody has verified yet
 
 Try it with the invented house in `example/`.
@@ -23,7 +24,7 @@ You need [Node.js](https://nodejs.org) 24 or later, [Git](https://git-scm.com), 
 empty folder:
 
 ```sh
-npx github:rodchenkov/domuspec#v0.3.0 init --kind apartment
+npx github:rodchenkov/domuspec#v0.4.0 init --kind apartment
 npm install
 npx domuspec serve
 ```
@@ -67,4 +68,5 @@ Versions and releases are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The icons are [Material Design Icons](https://pictogrammers.com) by Pictogrammers, under the
+[Apache License 2.0](src/site/icons/LICENSE.md).

@@ -1,3 +1,5 @@
+import type { IconName } from '../site/icons.js';
+
 export type Source = 'on-site' | 'system' | 'owner' | 'photo' | 'told';
 
 export interface Finding {
@@ -79,11 +81,17 @@ export interface PlanLink {
   locations: string[];
   /** Why there are no locations. */
   note?: string;
+  /** Items inside this one. A chosen room marks this item only when it marks one of them. */
+  parts?: string[];
+  /** The one room to which the item belongs. It stays chosen in the next section. */
+  room?: string;
 }
 
 export interface Module {
   id: string;
   title: string;
+  /** Stands beside the title in the menu. */
+  icon: IconName;
   registries: RegistryDef[];
   check(home: Home): Finding[];
   /** Never called for a module that is absent. */
@@ -91,6 +99,12 @@ export interface Module {
   /** HTML of the page of this module. */
   page?(home: Home): string;
   planLinks(home: Home): PlanLink[];
+  /** What the overview says about one room on the plan. */
+  roomSummary?: {
+    title: string;
+    /** HTML, or '' when nothing is recorded. `places` are the room, and what lies in it without a shape of its own. */
+    of(home: Home, room: string, places: string[]): string;
+  };
   /** Absolute path of the guide for AI assistants. */
   guide: string;
 }

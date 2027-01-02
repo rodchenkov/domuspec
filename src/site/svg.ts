@@ -15,7 +15,8 @@ export function preparePlanSvg(plan: PlanFile, label: string): string {
 
   for (const name of ['content', 'width', 'height', 'host']) root.removeAttribute(name);
   root.setAttribute('class', 'plan');
-  root.setAttribute('role', 'img');
+  // Not an image: that would hide the rooms in it from a screen reader.
+  root.setAttribute('role', 'group');
   root.setAttribute('aria-label', label);
   return new XMLSerializer().serializeToString(root);
 }
