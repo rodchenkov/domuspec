@@ -12,7 +12,7 @@ export function frame({ homeName, current, entries, findings, content }:
 { homeName: string; current: string; entries: Entry[]; findings: Finding[]; content: string }): string {
   const links = entries.map(({ file, title, icon: name }) =>
     `<li><a href="${file}"${file === current ? ' aria-current="page"' : ''}>${icon(name)}<span class="label">${escapeHtml(title)}</span></a></li>`);
-  return `<header class="top"><a class="brand" href="index.html">${LOGO}<span>${escapeHtml(homeName)}</span></a>${problems(findings)}</header>
+  return `<header class="top"><button type="button" class="menu-button" aria-label="Menu">${icon('menu')}</button><a class="brand" href="index.html">${LOGO}<span>${escapeHtml(homeName)}</span></a>${problems(findings)}</header>
 <nav class="menu" aria-label="Sections"><ul>${links.join('')}</ul></nav>
 <main class="page">${content}</main>`;
 }

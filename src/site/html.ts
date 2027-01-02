@@ -7,11 +7,13 @@ import { escapeXml } from '../core/xml.js';
 
 export const escapeHtml = escapeXml;
 
+const START = readFileSync(new URL('./start.js', import.meta.url), 'utf8');
+const PAGE = readFileSync(new URL('./page.js', import.meta.url), 'utf8');
 const STYLE = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 
 /** A whole page. Style and script are inside it, so that the file also works when it is opened directly. */
-export function layout({ title, body, script, data }: { title: string; body: string; script?: string; data?: unknown }): string {
-  const hash = script ? `; script-src 'sha256-${createHash('sha256').update(script).digest('base64')}'` : '';
+export function layout({ title, body, scripts = [], data }: { title: string; body: string; scripts?: string[]; data?: unknown }): string {
+  const hashes = [START, PAGE, ...scripts].map(script => `'sha256-${createHash('sha256').update(script).digest('base64')}'`).join(' ');
   // "<" cannot appear in the data, so the data cannot end its block.
   const json = JSON.stringify(data ?? {}).replaceAll('<', '\\u003c');
   return `<!DOCTYPE html>
@@ -19,14 +21,15 @@ export function layout({ title, body, script, data }: { title: string; body: str
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'${hash}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src ${hashes}">
+<script>${START}</script>
 <title>${escapeHtml(title)}</title>
 <style>${STYLE}</style>
 </head>
 <body>
 ${body}
 <footer>${escapeHtml(BUILD_LABEL)}</footer>
-${script ? `<script type="application/json" id="plan-links">${json}</script>\n<script>${script}</script>` : ''}
+${data ? `<script type="application/json" id="plan-links">${json}</script>\n` : ''}${[...scripts, PAGE].map(script => `<script>${script}</script>`).join('\n')}
 </body>
 </html>
 `;

@@ -7,6 +7,7 @@ import { modules } from '../modules/index.js';
 import { type Floor, loadFloors, roomsOfFloor } from '../modules/plan/index.js';
 import { type Entry, frame, missingList, pageHead, withNames } from './frame.js';
 import { escapeHtml, layout } from './html.js';
+import { settingsPage } from './settings.js';
 import { preparePlanSvg, resolveShape } from './svg.js';
 
 const SCRIPT = readFileSync(new URL('./client.js', import.meta.url), 'utf8');
@@ -20,6 +21,7 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
   const entries: Entry[] = [
     { file: 'index.html', title: 'Overview', icon: 'home' },
     ...present.filter(m => m.page).map(m => ({ file: pageName(m), title: m.title, icon: m.icon })),
+    { file: 'settings.html', title: 'Settings', icon: 'cog' },
   ];
   const framed = (current: string, content: string) => frame({ homeName: home.config.name, current, entries, findings, content });
 
@@ -30,10 +32,13 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
     pages.set(name, layout({
       title: `${module.title} - ${home.config.name}`,
       body: framed(name, modulePage(home, module, floors)),
-      script: SCRIPT,
+      scripts: [SCRIPT],
       data: planData(home, module, floors),
     }));
   }
+
+  const absent = modules.filter(m => !present.includes(m)).map(m => m.title);
+  pages.set('settings.html', layout({ title: `Settings - ${home.config.name}`, body: framed('settings.html', settingsPage(absent)) }));
 
   mkdirSync(outDir, { recursive: true });
   for (const [name, content] of pages) writeFileSync(join(outDir, name), content);
@@ -46,11 +51,9 @@ const pageName = (module: Module) => `${module.id}.html`;
 const nameOf = (home: Home, id: string) => String(home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id);
 
 function homePage(home: Home, floors: Floor[], present: Module[]): string {
-  const absent = modules.filter(m => !present.includes(m)).map(m => m.title);
   return `${pageHead('Overview')}
 <div class="columns">
-<section class="modules"><ul>${present.map(m => moduleCard(m, progressOf(home, m))).join('\n')}</ul>
-${absent.length > 0 ? `<p class="absent">Not in this home: ${absent.map(escapeHtml).join(', ')}</p>` : ''}</section>
+<section class="modules"><ul>${present.map(m => moduleCard(m, progressOf(home, m))).join('\n')}</ul></section>
 <section class="floors">${planPictures(home, floors) || '<p>There is no plan yet.</p>'}</section>
 </div>`;
 }

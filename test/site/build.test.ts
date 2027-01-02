@@ -45,8 +45,9 @@ test('lists modules that are not in this home, and removes their old page', () =
   writeFileSync(join(root, 'home.yaml'), config('  walls: absent\n  electrical: absent\n'));
   writeFileSync(join(root, 'site/mine.txt'), 'keep me');
   buildSite(root);
-  expect(read('index.html')).toContain('Not in this home: Walls, Electrical');
-  expect(readdirSync(join(root, 'site')).sort()).toEqual(['index.html', 'mine.txt']);
+  expect(read('settings.html')).toMatch(/Not in this home[\s\S]*Walls, Electrical/);
+  expect(read('index.html')).not.toContain('Not in this home');
+  expect(readdirSync(join(root, 'site')).sort()).toEqual(['index.html', 'mine.txt', 'settings.html']);
 });
 
 test('every page leads to every section of this home', () => {
@@ -123,7 +124,7 @@ test('writes "not recorded" for what is unknown or left out', () => {
 
 test('every page ends with the build number', () => {
   const { index, read } = build();
-  for (const page of [index, read('electrical.html')]) expect(page).toContain(`<footer>${BUILD_LABEL}</footer>`);
+  for (const page of [index, read('electrical.html'), read('settings.html')]) expect(page).toContain(`<footer>${BUILD_LABEL}</footer>`);
 });
 
 test('always warns on the electrical page', () => {
@@ -154,9 +155,13 @@ test('needs no other file or server, and allows only its own script', () => {
     expect(read(name)).not.toMatch(/(src|href)="(https?:)?\/\//);
     expect(read(name)).toContain("default-src 'none'");
   }
-  const page = read('electrical.html');
-  const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
-  expect(page).toContain(`'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+  for (const name of ['index.html', 'electrical.html', 'settings.html']) {
+    const scripts = [...read(name).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1] ?? '');
+    expect(scripts.length).toBeGreaterThan(1);
+    for (const script of scripts) expect(read(name)).toContain(`'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+    // The theme is set before anything is drawn.
+    expect(read(name).indexOf('<script>')).toBeLessThan(read(name).indexOf('<style>'));
+  }
   expect(existsSync(join(root, 'site/client.js'))).toBe(false);
 });
 

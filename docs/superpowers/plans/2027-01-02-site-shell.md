@@ -6,7 +6,7 @@
 there are settings with a theme.
 
 **Architecture:** The pages stay separate static files. `layout()` writes the shared frame. A small script in the head sets the
-theme and the menu before anything is drawn; `frame.js` serves every page; `client.js` connects rooms and items and keeps the
+theme and the menu before anything is drawn; `page.js` serves every page; `client.js` connects rooms and items and keeps the
 choice in the address. Modules describe a room through a new optional function, and the overview holds all these summaries.
 
 **Tech Stack:** TypeScript, plain CSS and browser JavaScript, vitest, playwright. No new dependencies.
@@ -51,7 +51,7 @@ choice in the address. Modules describe a room through a new optional function, 
 | `src/site/overview.ts`, `settings.ts` | The content of these two pages |
 | `src/site/build.ts` | Loads the home and writes the files |
 | `src/site/start.js` | In the head: class `js`, theme, menu |
-| `src/site/frame.js` | Every page: menu button, theme buttons, closing the problems, passing on the room |
+| `src/site/page.js` | Every page: menu button, theme buttons, closing the problems, passing on the room |
 | `src/site/client.js` | Pages with a plan: choosing |
 
 `scripts/copy-assets.mjs` already copies everything that is not `.ts`.
@@ -164,7 +164,7 @@ test('every icon is listed with its licence', () => {
 ### Task 2: Settings, theme and the collapsed menu
 
 **Files:**
-- Create: `src/site/settings.ts`, `src/site/start.js`, `src/site/frame.js`, `test/browser-settings.test.ts`
+- Create: `src/site/settings.ts`, `src/site/start.js`, `src/site/page.js`, `test/browser-settings.test.ts`
 - Modify: `src/site/html.ts`, `frame.ts`, `build.ts`, `style.css`, `test/site/build.test.ts`
 
 **Interfaces:**
@@ -181,7 +181,7 @@ export function settingsPage(absent: string[]): string; // titles of the modules
 - `<html>` has the class `js`, `data-theme="light|dark"` (missing: as the system) and `data-menu="open|collapsed"`
 - `localStorage`: `domuspec-theme` is `light` or `dark` and is removed for "as the system"; `domuspec-menu` is `open` or
   `collapsed`
-- `frame.js` adds `location.hash` to every link of the menu when it starts with `#loc-`. `client.js` updates them later
+- `page.js` adds `location.hash` to every link of the menu when it starts with `#loc-`. `client.js` updates them later
 
 - [ ] **Step 1: Write the failing tests** in `test/browser-settings.test.ts`. Serve the built example with
   `startServer(root, { lan: false, port: 0, log() {} })` on a copy of `example`, because storage differs for files
