@@ -92,7 +92,7 @@ test('a wall on the page has its sizes, its source and its free pieces', () => {
   expect(html).toContain('4500 x 2600');
   expect(html).toContain('verified: on-site, 2027-01-01');
   expect(html).toContain('Free wall, without trim: 900, 1200');
-  expect(html).toContain('<button type="button" data-item="wall-a" aria-pressed="false">Garden wall</button>');
+  expect(html).toContain('<button type="button" data-item="wall-a" data-name="Garden wall" aria-pressed="false">Garden wall</button>');
   expect(page(wall({ openings: [] }))).not.toContain('without trim');
   expect(page(wall(GUESS))).toContain('~4500 x ~2600');
 });
@@ -193,5 +193,5 @@ test('wrong types and impossible sizes do not stop the build', () => {
   ];
   const root = homeWith(...broken);
   expect(buildSite(root).findings.length).toBeGreaterThan(0);
-  expect(readFileSync(join(root, 'site/walls.html'), 'utf8')).not.toMatch(/undefined|NaN/);
+  expect(readFileSync(join(root, 'site/walls.html'), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '')).not.toMatch(/undefined|NaN/);
 });

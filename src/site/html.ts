@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { sourceProblems } from '../core/rules.js';
+import { isVerified } from '../core/rules.js';
 import type { Source } from '../core/types.js';
 import { BUILD_LABEL } from '../core/version.js';
 import { escapeXml } from '../core/xml.js';
@@ -35,12 +35,12 @@ ${data ? `<script type="application/json" id="plan-data">${json}</script>\n` : '
 `;
 }
 
-/** Says how sure a record is, and how we know. "Verified" needs a source that is accepted for it. */
+/** Says how sure a record is, and how we know. */
 export function sourceMark(data: Record<string, unknown>, accepted: Source[]): string {
   const { verification, source, checked_on: checkedOn, missing } = data;
-  const isVerified = verification === 'verified' && sourceProblems(data, accepted).length === 0;
+  const isSure = isVerified(data, accepted);
   const origin = `${source ?? 'no source'}, ${checkedOn ?? 'no date'}`;
-  const text = isVerified ? `verified: ${origin}` : verification === 'tbd' ? 'not known yet' : `not verified: ${origin}`;
-  return `<p class="mark ${isVerified ? 'is-verified' : 'is-unverified'}">${escapeHtml(text)}</p>`
+  const text = isSure ? `verified: ${origin}` : verification === 'tbd' ? 'not known yet' : `not verified: ${origin}`;
+  return `<p class="mark ${isSure ? 'is-verified' : 'is-unverified'}">${escapeHtml(text)}</p>`
     + (missing ? `<p class="mark is-unverified">Unconfirmed: ${escapeHtml(missing)}</p>` : '');
 }

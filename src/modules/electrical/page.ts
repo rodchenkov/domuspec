@@ -1,5 +1,7 @@
+import { isVerified } from '../../core/rules.js';
 import type { Home, RecordEntry } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
+import { verifiedMark } from '../../site/icons.js';
 import { recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
@@ -12,7 +14,7 @@ export function electricalPage(home: Home): string {
   const circuits = recordsOf(home, 'circuits').filter(shown);
   const boards = recordsOf(home, 'boards').filter(shown);
 
-  const onBoards = boards.map(board => `<section class="board"><h2>${escapeHtml(board.data.name)}</h2>
+  const onBoards = boards.map(board => `<section class="board card"><h2>${escapeHtml(board.data.name)}</h2>
 ${markOf(board)}
 ${deviceList(home, devices.filter(d => d.data.board === board.id), circuits)}</section>`);
   const known = new Set(boards.map(b => b.id));
@@ -20,20 +22,57 @@ ${deviceList(home, devices.filter(d => d.data.board === board.id), circuits)}</s
   const loose = circuits.filter(c => !devices.some(d => d.id === c.data.protective_device));
   return `<p class="caution"><strong>Do not rely on this page for electrical work.</strong> Most of it was written down, not measured.</p>
 ${onBoards.join('\n')}
-${elsewhere.length > 0 ? `<section class="board"><h2>Board unknown</h2>${deviceList(home, elsewhere, circuits)}</section>` : ''}
-${loose.length > 0 ? `<section class="board"><h2>Circuits without a known breaker</h2><ul class="circuits">${loose.map(c => circuitItem(home, c)).join('')}</ul></section>` : ''}`;
+${elsewhere.length > 0 ? `<section class="board card"><h2>Board unknown</h2>${deviceList(home, elsewhere, circuits)}</section>` : ''}
+${loose.length > 0 ? `<section class="board card"><h2>Circuits without a known breaker</h2><ul class="circuits details">${loose.map(c => circuitItem(home, c)).join('')}</ul></section>` : ''}
+${devices.length > 0 ? `<p class="legend">${verifiedMark(true)} verified, with all its circuits ${verifiedMark(false)} not verified</p>` : ''}`;
+}
+
+/** Devices of a board behind the same RCD. The RCD is one of them. */
+export interface Group { rcd?: RecordEntry; devices: RecordEntry[] }
+
+/** Keeps the order of the devices. Those without an RCD above them come first; that says nothing about their protection. */
+export function groupsOf(devices: RecordEntry[]): Group[] {
+  const byId = new Map(devices.map(d => [d.id, d]));
+  const rcdOf = (device: RecordEntry): RecordEntry | undefined => {
+    const seen = new Set<RecordEntry>();
+    let current: RecordEntry | undefined = device;
+    while (current && current.data.kind !== 'rcd' && !seen.has(current)) {
+      seen.add(current);
+      current = byId.get(String(current.data.upstream));
+    }
+    return current?.data.kind === 'rcd' ? current : undefined;
+  };
+  const groups = new Map<RecordEntry | undefined, RecordEntry[]>([[undefined, []]]);
+  for (const device of devices) {
+    const rcd = rcdOf(device);
+    groups.set(rcd, [...groups.get(rcd) ?? [], device]);
+  }
+  return [...groups].filter(([, own]) => own.length > 0).map(([rcd, own]) => ({ ...(rcd && { rcd }), devices: own }));
+}
+
+/** A tick on a row speaks for everything that opens with it. */
+export function isDeviceVerified(device: RecordEntry, circuits: RecordEntry[]): boolean {
+  return [device, ...circuits].every(record => isVerified(record.data, sourcesOf(record)));
 }
 
 function deviceList(home: Home, devices: RecordEntry[], circuits: RecordEntry[]): string {
-  const items = devices.map(device => {
-    const { position, kind, rating, rcd_type: rcdType } = device.data;
-    const own = circuits.filter(c => c.data.protective_device === device.id);
-    const facts = [KINDS[String(kind ?? 'TBD')] ?? kind, known('rating', rating), rcdType && known('type', rcdType, 'type ')].filter(Boolean).map(escapeHtml).join(' · ');
-    return `<li class="device"><span class="position">${escapeHtml(isUnknown(position) ? '?' : position)}</span><div>
-${nameOf(device)}<p class="facts">${facts}</p>${markOf(device)}
-${own.length > 0 ? `<ul class="circuits">${own.map(c => circuitItem(home, c)).join('')}</ul>` : ''}</div></li>`;
-  });
-  return `<ul class="devices">${items.join('\n')}</ul>`;
+  return groupsOf(devices).map(({ rcd, devices: own }) => `${rcd ? `<h3 class="group">${escapeHtml(rcd.data.name ?? rcd.id)}</h3>` : ''}
+<ul class="rows">${own.map(d => deviceRow(home, d, circuits.filter(c => c.data.protective_device === d.id))).join('\n')}</ul>`).join('\n');
+}
+
+function deviceRow(home: Home, device: RecordEntry, circuits: RecordEntry[]): string {
+  const { id, data: { name, position, kind, rating, rcd_type: rcdType, status } } = device;
+  const title = escapeHtml(name ?? id);
+  const cells = `<span class="position">${escapeHtml(isUnknown(position) ? '?' : position)}</span><span class="row-name">${title}${status === 'active' ? '' : ` (${escapeHtml(status)})`}</span>
+<span class="value">${escapeHtml(isUnknown(rating) ? 'not recorded' : rating)}</span>${verifiedMark(isDeviceVerified(device, circuits))}`;
+  const facts = [KINDS[String(kind ?? 'TBD')] ?? kind, known('rating', rating), rcdType && known('type', rcdType, 'type ')].filter(Boolean).map(escapeHtml).join(' · ');
+  const details = `<p class="facts">${facts}</p>${markOf(device)}
+${circuits.length > 0 ? `<ul class="circuits">${circuits.map(c => circuitItem(home, c)).join('')}</ul>` : ''}`;
+  // Only active devices can be chosen, because only they have a link to the plan.
+  return status === 'active'
+    ? `<li><button type="button" class="row" data-item="${escapeHtml(id)}" data-name="${title}" aria-pressed="false">${cells}</button>
+<div class="details" data-details-of="${escapeHtml(id)}">${details}</div></li>`
+    : `<li><div class="row inactive">${cells}</div><div class="details">${details}</div></li>`;
 }
 
 function circuitItem(home: Home, circuit: RecordEntry): string {
@@ -43,7 +82,7 @@ function circuitItem(home: Home, circuit: RecordEntry): string {
 <p class="facts">Rooms: ${names.map(escapeHtml).join(', ')}</p>${markOf(circuit)}</li>`;
 }
 
-/** Only active items can be selected, because only they have a link to the plan. */
+/** Only active circuits can be chosen, because only they have a link to the plan. */
 function nameOf({ id, data }: RecordEntry): string {
   const name = escapeHtml(data.name ?? id);
   if (data.status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" data-name="${name}" aria-pressed="false">${name}</button>`;
@@ -56,6 +95,5 @@ function known(field: string, value: unknown, prefix = ''): string {
   return isUnknown(value) ? `${field} not recorded` : `${prefix}${value}`;
 }
 
-function markOf(record: RecordEntry): string {
-  return sourceMark(record.data, electricalRegistry.lists.find(l => l.name === record.list)?.acceptedSources ?? []);
-}
+const sourcesOf = (record: RecordEntry) => electricalRegistry.lists.find(l => l.name === record.list)?.acceptedSources ?? [];
+const markOf = (record: RecordEntry) => sourceMark(record.data, sourcesOf(record));

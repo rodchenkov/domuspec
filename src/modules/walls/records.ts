@@ -1,4 +1,4 @@
-import { sourceProblems } from '../../core/rules.js';
+import { isVerified } from '../../core/rules.js';
 import type { Home, RecordEntry } from '../../core/types.js';
 import { isMapping } from '../../core/yaml.js';
 import { ACCEPTED_SOURCES } from './schema.js';
@@ -36,7 +36,7 @@ export interface Wall {
 export function wallsOf(home: Home): Wall[] {
   return home.records.filter(r => r.list === 'walls' && r.data.status !== 'retired').map(record => {
     const { name, room, length, height, openings } = record.data;
-    const verified = isVerified(record.data);
+    const verified = isSure(record.data);
     return {
       id: record.id,
       name: String(name ?? record.id),
@@ -56,7 +56,7 @@ function readOpening(data: Record<string, unknown>, wallVerified: boolean): Open
   return {
     ...readBox(data),
     fillings: fillings.map(filling => ({ ...readBox(filling), kind: filling.kind === 'door' || filling.kind === 'window' ? filling.kind : 'TBD' })),
-    verified: own ? isVerified(own) : wallVerified,
+    verified: own ? isSure(own) : wallVerified,
     own,
   };
 }
@@ -69,4 +69,4 @@ export function isKnown<T extends Box>(box: T): box is T & KnownBox {
 const mapping = (value: unknown): Record<string, unknown> => isMapping(value) ? value : {};
 const readBox = ({ from, to, bottom, top }: Record<string, unknown>): Box => ({ from: size(from), to: size(to), bottom: size(bottom), top: size(top) });
 const size = (value: unknown): Size => Number.isInteger(value) && (value as number) >= 0 ? value as number : undefined;
-const isVerified = (data: Record<string, unknown>) => data.verification === 'verified' && sourceProblems(data, ACCEPTED_SOURCES).length === 0;
+const isSure = (data: Record<string, unknown>) => isVerified(data, ACCEPTED_SOURCES);

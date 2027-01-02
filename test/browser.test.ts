@@ -156,9 +156,41 @@ test('works with the keyboard', async () => {
   await item('pd-main-switch').focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   expect(await selected()).toEqual(['pd-rcd-ground-floor']);
   expect(await highlighted()).toContain('loc-kitchen');
+});
+
+test('a chosen breaker opens its details, and a circuit in it keeps them open', async () => {
+  const details = page.locator('[data-details-of="pd-kitchen-sockets"]');
+  expect(await details.isVisible()).toBe(false);
+  await item('pd-kitchen-sockets').click();
+  const text = await details.innerText();
+  for (const part of ['Fridge, dishwasher, sockets', '3 x 2.5 mm²', 'Kitchen, Pantry', 'verified: on-site, 2027-01-01']) expect(text).toContain(part);
+  expect(await item('pd-kitchen-sockets').getAttribute('aria-expanded')).toBe('true');
+  await item('circ-kitchen-sockets').click();
+  expect(await details.isVisible()).toBe(true);
+  expect(await item('pd-kitchen-sockets').getAttribute('aria-expanded')).toBe('true');
+  await item('pd-garden').click();
+  expect(await details.isVisible()).toBe(false);
+  expect(await item('pd-kitchen-sockets').getAttribute('aria-expanded')).toBe('false');
+});
+
+test('without a script all details are visible', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto(pathToFileURL(join(site, 'electrical.html')).href);
+  expect(await plain.locator('[data-details-of]:visible').count()).toBe(11);
+  await context.close();
+});
+
+test('a row has a tick only when everything in it is verified, and a spare device is no button', async () => {
+  const mark = (id: string) => item(id).locator('.sure').getAttribute('aria-label');
+  expect(await mark('pd-kitchen-sockets')).toBe('verified');
+  expect(await mark('pd-living-room-sockets')).toBe('not verified');
+  expect(await page.getByText('Reserve (spare)').isVisible()).toBe(true);
+  expect(await item('pd-reserve').count()).toBe(0);
 });
 
 test.each(['index.html', 'electrical.html'])('%s does not scroll sideways on a phone', async name => {
