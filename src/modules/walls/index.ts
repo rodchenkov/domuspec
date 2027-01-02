@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { activeRooms, ancestors } from '../../core/locations.js';
 import { recordError, sourceProblems } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress } from '../../core/types.js';
-import { wallsPage } from './page.js';
+import { wallsOfRoom, wallsPage } from './page.js';
 import { isComplete, isKnown, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES, wallsRegistry } from './schema.js';
 import { sizeProblems } from './sizes.js';
@@ -72,5 +72,6 @@ export const wallsModule: Module = {
   progress,
   page: wallsPage,
   planLinks,
+  roomSummary: { title: 'Walls', of: wallsOfRoom },
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

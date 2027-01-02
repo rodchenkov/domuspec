@@ -97,6 +97,11 @@ test.each([1440, 900, 375])('labels do not overlap, and stay inside the card, at
   expect(faults).toEqual([]);
 });
 
+test.each([1280, 1440])('on a screen of %i px every drawing fits its card', async width => {
+  await page.setViewportSize({ width, height: 900 });
+  expect(await page.$$eval('.wall-scroll', all => all.filter(e => e.scrollWidth > e.clientWidth).length)).toBe(0);
+});
+
 test('on a phone the numbers are readable, and only the card scrolls', async () => {
   await page.setViewportSize({ width: 375, height: 700 });
   const sizes = await page.$$eval('.wall-drawing text', all => all.filter(t => t.getBoundingClientRect().width > 0)

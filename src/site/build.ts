@@ -2,11 +2,12 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadHome } from '../core/load.js';
 import { checkHome } from '../core/rules.js';
-import type { Finding, Home, Module, Progress } from '../core/types.js';
+import type { Finding, Home, Module } from '../core/types.js';
 import { modules } from '../modules/index.js';
 import { type Floor, loadFloors } from '../modules/plan/index.js';
-import { type Entry, frame, missingList, pageHead, withNames } from './frame.js';
-import { escapeHtml, layout } from './html.js';
+import { type Entry, frame, pageHead } from './frame.js';
+import { layout } from './html.js';
+import { overviewPage, pageName, progressOf } from './overview.js';
 import { planCard, planData } from './plan-card.js';
 import { settingsPage } from './settings.js';
 
@@ -27,7 +28,7 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
 
   const pages = new Map([['index.html', layout({
     title: home.config.name,
-    body: framed('index.html', homePage(home, floors, present)),
+    body: framed('index.html', overviewPage(home, present, floors)),
     scripts: [SCRIPT],
     data: planData(home, [], floors),
   })]]);
@@ -50,28 +51,6 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
   // Only the pages of this tool: the folder may hold something else.
   for (const module of modules) if (!pages.has(pageName(module))) rmSync(join(outDir, pageName(module)), { force: true });
   return { findings, files: [...pages.keys()] };
-}
-
-const pageName = (module: Module) => `${module.id}.html`;
-
-function homePage(home: Home, floors: Floor[], present: Module[]): string {
-  return `${pageHead('Overview')}
-<div class="columns">
-<section class="modules"><ul>${present.map(m => moduleCard(m, progressOf(home, m))).join('\n')}</ul></section>
-${planCard(home, floors)}
-</div>`;
-}
-
-const progressOf = (home: Home, module: Module): Progress => {
-  const progress = module.progress(home);
-  return { ...progress, missing: progress.missing.map(text => withNames(home, text)) };
-};
-
-function moduleCard(module: Module, { state, total, verified, missing }: Progress): string {
-  const title = escapeHtml(module.title);
-  return `<li class="module card"><h2>${module.page ? `<a href="${pageName(module)}">${title}</a>` : title}</h2>
-<p><span class="state is-${state}">${state.replace('-', ' ')}</span>${total > 0 ? ` <span class="numbers">${verified} of ${total} verified</span>` : ''}</p>
-${missingList(missing)}</li>`;
 }
 
 function modulePage(home: Home, module: Module, floors: Floor[]): string {

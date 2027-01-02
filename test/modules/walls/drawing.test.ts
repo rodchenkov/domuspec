@@ -208,3 +208,14 @@ test('the mark beside a wall speaks for its openings too', () => {
   expect(mark(unsure)).toBe('not verified');
   expect(unsure).toContain('not verified: owner, 2027-01-01');
 });
+
+test('a room is summed up by its walls, or by where they are recorded', () => {
+  const summary = (room: string, ...walls: Data[]) => wallsModule.roomSummary?.of(load(...walls), room, [room]) ?? '';
+  const html = summary('loc-a', wall({ name: 'Wall <b>' }), wall({ id: 'wall-old', name: 'Old', status: 'retired' }), wall({ id: 'wall-c', name: 'Guess', ...GUESS, openings: [] }));
+  expect(html).toContain('Wall &#60;b&#62;');
+  expect(html).toContain('~4500 x ~2600');
+  expect(html).not.toContain('Old');
+  expect(html).toContain('href="walls.html#loc-a"');
+  expect(summary('loc-inner', wall())).toMatch(/This room is inside .*Living room/);
+  expect(summary('loc-b', wall())).toBe('');
+});

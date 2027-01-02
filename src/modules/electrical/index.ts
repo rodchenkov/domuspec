@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { countVerified } from '../../core/progress.js';
 import { findCycle, recordError } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress, RecordEntry } from '../../core/types.js';
-import { electricalPage } from './page.js';
+import { breakersOf, electricalPage } from './page.js';
 import { recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
@@ -100,5 +100,6 @@ export const electricalModule: Module = {
   progress,
   page: electricalPage,
   planLinks,
+  roomSummary: { title: 'Breakers', of: (home, _room, places) => breakersOf(home, places) },
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

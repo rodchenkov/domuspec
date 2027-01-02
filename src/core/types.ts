@@ -99,6 +99,12 @@ export interface Module {
   /** HTML of the page of this module. */
   page?(home: Home): string;
   planLinks(home: Home): PlanLink[];
+  /** What the overview says about one room on the plan. */
+  roomSummary?: {
+    title: string;
+    /** HTML, or '' when nothing is recorded. `places` are the room, and what lies in it without a shape of its own. */
+    of(home: Home, room: string, places: string[]): string;
+  };
   /** Absolute path of the guide for AI assistants. */
   guide: string;
 }

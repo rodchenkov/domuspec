@@ -7,10 +7,12 @@ import { electricalRegistry } from './schema.js';
 
 const KINDS: Record<string, string> = { mcb: 'Breaker', rcd: 'RCD', rcbo: 'RCBO', switch: 'Main switch', spd: 'Surge protection', TBD: 'Kind unknown' };
 
+const shown = (record: RecordEntry) => record.data.status !== 'retired';
+const shownDevices = (home: Home) => recordsOf(home, 'protective_devices').filter(shown)
+  .sort((a, b) => String(a.data.position).localeCompare(String(b.data.position), 'en', { numeric: true }));
+
 export function electricalPage(home: Home): string {
-  const shown = (record: RecordEntry) => record.data.status !== 'retired';
-  const devices = recordsOf(home, 'protective_devices').filter(shown)
-    .sort((a, b) => String(a.data.position).localeCompare(String(b.data.position), 'en', { numeric: true }));
+  const devices = shownDevices(home);
   const circuits = recordsOf(home, 'circuits').filter(shown);
   const boards = recordsOf(home, 'boards').filter(shown);
 
@@ -25,6 +27,24 @@ ${onBoards.join('\n')}
 ${elsewhere.length > 0 ? `<section class="board card"><h2>Board unknown</h2>${deviceList(home, elsewhere, circuits)}</section>` : ''}
 ${loose.length > 0 ? `<section class="board card"><h2>Circuits without a known breaker</h2><ul class="circuits details">${loose.map(c => circuitItem(home, c)).join('')}</ul></section>` : ''}
 ${devices.length > 0 ? `<p class="legend">${verifiedMark(true)} verified, with all its circuits ${verifiedMark(false)} not verified</p>` : ''}`;
+}
+
+/** The breakers whose own circuits serve one of the places. What is above them would stand in every room. */
+export function breakersOf(home: Home, places: string[]): string {
+  const circuits = recordsOf(home, 'circuits').filter(shown);
+  const here = circuits.filter(c => c.data.status === 'active' && [c.data.serves].flat().some(id => places.includes(String(id))));
+  const row = (id: string, name: unknown, position: unknown, value: string, isSure: boolean) =>
+    `<li><a class="row" href="electrical.html#${escapeHtml(id)}"><span class="position">${escapeHtml(isUnknown(position) ? '?' : position)}</span>
+<span class="row-name">${escapeHtml(name)}</span><span class="value">${escapeHtml(value)}</span>${verifiedMark(isSure)}</a></li>`;
+
+  const devices = shownDevices(home).filter(d => d.data.status === 'active');
+  const known = new Set(devices.map(d => d.id));
+  const rows = [
+    ...devices.filter(d => here.some(c => c.data.protective_device === d.id)).map(d => row(d.id, d.data.name ?? d.id, d.data.position,
+      isUnknown(d.data.rating) ? 'not recorded' : String(d.data.rating), isDeviceVerified(d, circuits.filter(c => c.data.protective_device === d.id)))),
+    ...here.filter(c => !known.has(String(c.data.protective_device))).map(c => row(c.id, c.data.name ?? c.id, undefined, 'breaker not recorded', false)),
+  ];
+  return rows.length > 0 ? `<ul class="rows">${rows.join('\n')}</ul>` : '';
 }
 
 /** Devices of a board behind the same RCD. The RCD is one of them. */

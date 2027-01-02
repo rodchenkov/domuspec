@@ -64,6 +64,13 @@ test('what is missing names rooms by their names', () => {
   for (const page of [index, read('walls.html')]) expect(page).toContain('Rooms without walls: Спальня &#60;2&#62;');
 });
 
+test('the overview tells only about modules that are in the home', () => {
+  expect(build().index).toMatch(/data-about="loc-a"[\s\S]*Breakers/);
+  const { index } = build({ 'home.yaml': config('  electrical: absent\n') });
+  expect(index).toContain('data-about="loc-a"');
+  expect(index).not.toContain('Breakers');
+});
+
 test('builds without a plan', () => {
   const root = validHome({ 'inventory/electrical.yaml': ELECTRICAL });
   buildSite(root);

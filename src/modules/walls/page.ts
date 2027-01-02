@@ -8,7 +8,7 @@ import { ACCEPTED_SOURCES } from './schema.js';
 import { sizeProblems } from './sizes.js';
 
 export function wallsPage(home: Home): string {
-  const names = new Map(home.records.filter(r => r.list === 'locations').map(r => [r.id, String(r.data.name ?? r.id)]));
+  const names = namesOf(home);
   const walls = wallsOf(home);
   // A place in a room can be on the plan too, so it can be selected.
   const places = home.records.filter(r => r.list === 'locations' && r.data.status === 'active' && !isRoot(r) && r.data.kind !== 'floor');
@@ -28,8 +28,27 @@ function section(id: string, title: string, content: string, hidden: boolean): s
 ${content}</section>`;
 }
 
+/** Names and sizes only. The drawings are on the page of the walls. */
+export function wallsOfRoom(home: Home, room: string, places: string[]): string {
+  const walls = wallsOf(home);
+  const own = walls.filter(w => places.includes(w.room));
+  if (own.length === 0) {
+    const around = roomAround(home, walls, room);
+    return around ? `<p class="summary-note">${escapeHtml(whyEmpty(home, walls, namesOf(home), room))}</p>` : '';
+  }
+  const rows = own.map(wall => `<li class="row is-wall"><span class="row-name">${escapeHtml(wall.name)}</span>
+<span class="value">${shown(wall.length, wall.verified)} x ${shown(wall.height, wall.verified)}</span>${verifiedMark(isComplete(wall))}</li>`);
+  return `<ul class="rows">${rows.join('\n')}</ul><p class="summary-note"><a href="walls.html#${escapeHtml(room)}">Show the walls</a></p>`;
+}
+
+const namesOf = (home: Home) => new Map(home.records.filter(r => r.list === 'locations').map(r => [r.id, String(r.data.name ?? r.id)]));
+
+/** The room around this one, when the walls are recorded there. */
+const roomAround = (home: Home, walls: Wall[], room: string) =>
+  ancestors(home, room).slice(1).find(id => walls.some(w => w.room === id) && activeRooms(home).some(r => r.id === id));
+
 function whyEmpty(home: Home, walls: Wall[], names: Map<string, string>, room: string): string {
-  const around = ancestors(home, room).slice(1).find(id => walls.some(w => w.room === id) && activeRooms(home).some(r => r.id === id));
+  const around = roomAround(home, walls, room);
   const place = activeRooms(home).some(r => r.id === room) ? 'room' : 'place';
   return around ? `This ${place} is inside '${names.get(around)}'. Its walls are recorded there.` : `No walls are recorded for this ${place}.`;
 }
