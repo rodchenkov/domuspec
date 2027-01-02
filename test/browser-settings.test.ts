@@ -67,6 +67,7 @@ test('collapses the menu to icons and remembers it', async () => {
   expect(await menuWidth()).toBe(72);
   await page.keyboard.press('Tab'); // the button
   await page.keyboard.press('Tab'); // the name of the home
+  await page.keyboard.press('Tab'); // the problems
   await page.keyboard.press('Tab'); // the overview
   expect(await page.$$eval('.menu .label', all => all.map(e => getComputedStyle(e).opacity))).toEqual(['1', '0', '0', '0']);
   expect(await page.getByRole('link', { name: 'Electrical' }).count()).toBe(1);
