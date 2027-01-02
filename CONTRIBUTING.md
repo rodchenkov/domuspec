@@ -1,5 +1,14 @@
 # Contributing
 
+## See a change in a home
+
+```sh
+npm run dev -- ../my-home
+```
+
+It shows the home with the code from `src/`, without a change in the files of the home. After a change in `src/` it builds and starts
+again by itself. Reload the page to see the result. Options of `serve`, such as `--port 4281`, go after the folder.
+
 ## Build numbers
 
 Every build says which code it was made from: in `domuspec --version`, in the first line of `serve`, and at the bottom of every
