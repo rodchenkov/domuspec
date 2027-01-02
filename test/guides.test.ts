@@ -42,9 +42,11 @@ test('someone who copies the examples of the guides gets a home without errors',
   expect((await run(root, 'status')).text).toContain('Floor plan: filled');
 });
 
-test('the README installs this version and asks for what is needed', () => {
+test('the README installs the newest release and asks for what is needed', () => {
   const readme = text('README.md');
-  expect(readme).toContain(`npx github:rodchenkov/domuspec#v${JSON.parse(text('package.json')).version} init --kind apartment`);
+  expect(readme).toContain('npx github:rodchenkov/domuspec#semver:x init --kind apartment');
+  // A fixed version would have to be changed with every release.
+  expect(readme).not.toMatch(/domuspec#v\d/);
   expect(readme).toContain('git-scm.com');
   expect(readme).not.toContain('npm init');
 });

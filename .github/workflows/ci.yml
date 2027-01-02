@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm test
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A change in src/ needs a new version, otherwise it is merged but never released.
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            echo "$version is a new version."
+          elif git diff --quiet "v$version" HEAD -- src; then
+            echo "src/ is the same as in v$version."
+          else
+            git diff --stat "v$version" HEAD -- src
+            echo "::error::src/ changed, but v$version is released already. Raise the version, see CONTRIBUTING.md."
+            exit 1
+          fi
+
+  # Releases the version in package.json, unless it has a tag already. See CONTRIBUTING.md.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, secrets]
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if git rev-parse --quiet --verify "refs/tags/v$version"; then
+            echo "v$version is released already."
+            exit 0
+          fi
+          previous=$(git describe --tags --abbrev=0)
+          gh release create "v$version" --target "$GITHUB_SHA" --title "DomuSpec $version" --generate-notes --notes-start-tag "$previous"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Follows the start in README.md with the new release.
+  install:
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          mkdir home && cd home
+          npx --yes github:rodchenkov/domuspec#semver:x init --kind apartment
+          npm install
+          installed=$(npx domuspec --version)
+          echo "Installed $installed, expected $VERSION"
+          test "$installed" = "$VERSION"
