@@ -1,8 +1,9 @@
 import { activeRooms, ancestors, isRoot } from '../../core/locations.js';
 import type { Home } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
+import { verifiedMark } from '../../site/icons.js';
 import { pieces, shown, wallDrawing } from './drawing.js';
-import { type Box, isKnown, type Wall, wallsOf } from './records.js';
+import { type Box, isComplete, isKnown, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES } from './schema.js';
 import { sizeProblems } from './sizes.js';
 
@@ -47,9 +48,9 @@ function wallArticle(wall: Wall, longest: number): string {
   const notes = [freeWall(wall), sizeProblems(wall).length > 0 && 'The sizes contradict each other.', ...(openings ? missingBoxes(wall, drawing !== '') : ['Openings are not recorded.'])].filter(note => typeof note === 'string' && note !== '');
   const unsure = (openings ?? []).flatMap(({ own }, index) =>
     own ? [`<div class="opening-mark"><p class="facts">Opening ${index + 1}</p>${sourceMark(own, ACCEPTED_SOURCES)}</div>`] : []);
-  return `<article class="wall">${nameOf(wall)}
+  return `<article class="wall card"><div class="wall-name">${nameOf(wall)}${verifiedMark(isComplete(wall))}</div>
 <p class="facts">${size}</p>${sourceMark(record.data, ACCEPTED_SOURCES)}
-${drawing && `<div class="drawing">${drawing}</div>`}
+${drawing && `<div class="wall-scroll"><div class="drawing">${drawing}</div></div>`}
 ${notes.map(note => `<p class="facts">${escapeHtml(note)}</p>`).join('')}${unsure.join('')}</article>`;
 }
 

@@ -173,18 +173,21 @@ figcaption { margin-bottom: .4rem; }
 .js .plan * { pointer-events: none; }
 .js .plan [data-cell-id^="loc-"], .js .plan [data-cell-id^="loc-"] * { pointer-events: all; }
 .walls + .walls { margin-top: 1.5rem; }
-.wall { margin-top: .75rem; background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
+.wall { margin-top: .75rem; padding: .9rem 1rem; }
+.wall-name { display: flex; align-items: center; gap: .6rem; margin-bottom: .3rem; }
 .opening-mark { margin-top: .4rem; }
 /* The numbers at the ends of a wall stand outside the picture. */
-.drawing { padding: .5rem 13% .5rem 6%; }
+/* Its letters are 2.7 % of the inner width, so a narrow card scrolls instead of making them too small. */
+.wall-scroll { overflow-x: auto; }
+.drawing { min-width: 35rem; padding: .5rem 13% .5rem 6%; }
 .wall-drawing { display: block; height: auto; overflow: visible; }
 .wall-drawing text { fill: var(--ink); font-variant-numeric: tabular-nums; }
 .wall-drawing :is(rect, path) { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.wall-drawing .wall-face { fill: #f4f6f7; }
+.wall-drawing .wall-face { fill: var(--ground); }
 .wall-drawing .wall-face.is-incomplete { fill: var(--warn-ground); }
 .wall-drawing .opening { fill: var(--paper); }
-.wall-drawing .door { fill: #efe3d3; }
-.wall-drawing .window { fill: #d8ecf8; }
+.wall-drawing .door { fill: light-dark(#efe3d3, #54452f); }
+.wall-drawing .window { fill: light-dark(#d8ecf8, #24506a); }
 .wall-drawing .chain { stroke: var(--quiet); stroke-width: 1px; }
-.wall-drawing text.is-unverified { fill: #6b7785; }
-.wall-drawing rect.is-unverified { stroke: #8a96a3; stroke-dasharray: 5 4; }
+.wall-drawing text.is-unverified { fill: var(--quiet); }
+.wall-drawing rect.is-unverified { stroke: var(--quiet); stroke-dasharray: 5 4; }

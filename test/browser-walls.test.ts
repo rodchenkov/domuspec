@@ -83,9 +83,9 @@ test('a selected wall highlights its room and keeps the other walls of the room'
   expect(await page.locator('[data-item="wall-living-room-garden"]').isVisible()).toBe(true);
 });
 
-test.each([1440, 900])('labels do not overlap, and stay inside the card, at %i px', async width => {
+test.each([1440, 900, 375])('labels do not overlap, and stay inside the card, at %i px', async width => {
   await page.setViewportSize({ width, height: 900 });
-  const faults = await page.$$eval('.wall', cards => cards.flatMap(card => {
+  const faults = await page.$$eval('.wall .drawing', cards => cards.flatMap(card => {
     const frame = card.getBoundingClientRect();
     const texts = [...card.querySelectorAll('.wall-drawing text')].map(t => ({ text: t.textContent, box: t.getBoundingClientRect() }));
     return texts.flatMap((a, i) => [
@@ -97,7 +97,14 @@ test.each([1440, 900])('labels do not overlap, and stay inside the card, at %i p
   expect(faults).toEqual([]);
 });
 
-test('does not scroll sideways on a phone', async () => {
+test('on a phone the numbers are readable, and only the card scrolls', async () => {
   await page.setViewportSize({ width: 375, height: 700 });
+  const sizes = await page.$$eval('.wall-drawing text', all => all.filter(t => t.getBoundingClientRect().width > 0)
+    .map(t => {
+      const { a = 0, b = 0, c = 0, d = 0 } = (t as SVGTextElement).getScreenCTM() ?? {};
+      return parseFloat(getComputedStyle(t).fontSize) * Math.sqrt(Math.abs(a * d - b * c)); // also for a turned word
+    }));
+  expect(sizes.length).toBeGreaterThan(20);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

@@ -195,3 +195,16 @@ test('wrong types and impossible sizes do not stop the build', () => {
   expect(buildSite(root).findings.length).toBeGreaterThan(0);
   expect(readFileSync(join(root, 'site/walls.html'), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '')).not.toMatch(/undefined|NaN/);
 });
+
+test('the mark beside a wall speaks for its openings too', () => {
+  const sure = { verification: 'verified', source: 'on-site' };
+  const guessed = { from: 900, to: 1800, bottom: 0, top: 2000, verification: 'assumed', source: 'owner', checked_on: '2027-01-01' };
+  const mark = (html: string) => html.match(/class="sure [^>]*aria-label="([^"]*)"/)?.[1];
+  expect(mark(page(wall({ ...sure, openings: [] })))).toBe('verified');
+  expect(mark(page(wall({ ...sure, openings: [guessed] })))).toBe('not verified');
+  // Not recorded openings: nobody can say that the wall is complete.
+  expect(mark(page(wall({ ...sure, openings: undefined })))).toBe('not verified');
+  const unsure = page(wall({ verification: 'assumed', source: 'owner' }));
+  expect(mark(unsure)).toBe('not verified');
+  expect(unsure).toContain('not verified: owner, 2027-01-01');
+});

@@ -61,6 +61,9 @@ function readOpening(data: Record<string, unknown>, wallVerified: boolean): Open
   };
 }
 
+/** The wall and everything on it. Without recorded openings nobody can say that. */
+export const isComplete = (wall: Wall) => wall.verified && (wall.openings?.every(o => o.verified) ?? false);
+
 export function isKnown<T extends Box>(box: T): box is T & KnownBox {
   return [box.from, box.to, box.bottom, box.top].every(value => value !== undefined);
 }
