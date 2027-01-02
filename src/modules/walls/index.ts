@@ -3,9 +3,9 @@ import { activeRooms, ancestors } from '../../core/locations.js';
 import { recordError, sourceProblems } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress } from '../../core/types.js';
 import { wallsOfRoom, wallsPage } from './page.js';
-import { isComplete, isKnown, type Wall, wallsOf } from './records.js';
+import { isKnown, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES, wallsRegistry } from './schema.js';
-import { sizeProblems } from './sizes.js';
+import { isComplete, sizeProblems } from './sizes.js';
 
 const isActive = (wall: Wall) => wall.record.data.status === 'active';
 

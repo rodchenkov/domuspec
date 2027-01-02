@@ -130,6 +130,7 @@ button.row:hover, a.row:hover { background: color-mix(in srgb, var(--ground) 55%
 button.row.is-selected { background: var(--chosen-row); color: inherit; border-color: var(--line); }
 .row:focus-visible { outline-offset: -3px; }
 .position { font-weight: 700; font-variant-numeric: tabular-nums; }
+.row-name small { display: block; color: var(--quiet); }
 .value { color: var(--quiet); font-size: .95rem; font-variant-numeric: tabular-nums; }
 .sure { display: inline-block; }
 .sure.is-verified { color: var(--ok); }
@@ -153,6 +154,8 @@ figcaption { margin-bottom: .4rem; }
 /* The colours of the plan belong to its owner, so it stays on white in both themes. */
 .sheet { padding: .5rem; border-radius: .4rem; background: #ffffff; color-scheme: light; }
 .plan { display: block; width: 100%; height: auto; max-height: calc(100vh - var(--top) - 11rem); min-height: 8rem; }
+/* draw.io can save a plan for both themes, but its sheet is always white. */
+.plan { color-scheme: light !important; }
 .js .plan [data-cell-id^="loc-"] { cursor: pointer; }
 .plan [data-cell-id^="loc-"]:focus-visible { outline: 3px solid #0b6e75; outline-offset: -1px; }
 .plan-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; min-height: 2.3rem; margin-top: .75rem; }
@@ -165,6 +168,7 @@ figcaption { margin-bottom: .4rem; }
   .plan-head { margin-bottom: .5rem; }
   .plan { max-height: 210px; min-height: 0; }
   .plan-choice { margin-top: .5rem; }
+  #plan-note { max-height: 4.5em; overflow-y: auto; }
   [data-item] { scroll-margin-top: 22rem; }
 }
 @media (max-height: 599px) {

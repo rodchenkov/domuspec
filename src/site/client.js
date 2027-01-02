@@ -59,7 +59,7 @@
     showFloors(highlighted);
     const isSilent = id && !link && items.length > 0 && marked.size === 0 && !sections.some(s => isAbout(s, id));
     const name = items.find(i => i.dataset.item === id)?.dataset.name ?? id;
-    if (note) note.textContent = link ? [link.shapes.length > 0 ? `Rooms of '${name}'.` : '', ...link.notes].filter(Boolean).join(' ') : isSilent ? 'Nothing is recorded for this room.' : '';
+    if (note) note.textContent = link ? [link.shapes.length > 0 ? `Rooms of '${name}'.` : '', ...link.notes].filter(Boolean).join(' ') : isSilent ? 'Nothing is recorded for this room itself.' : '';
     if (clear) {
       clear.hidden = !id || link !== undefined;
       clear.textContent = id && !link ? names[id] ?? id : '';
@@ -150,6 +150,9 @@
   for (const item of items) {
     item.addEventListener('click', () => {
       choose(item.dataset.item ?? '');
+      // Where the plan does not stay in view, showing it would take away what was just opened.
+      const card = document.querySelector('.plan-card');
+      if (!card || getComputedStyle(card).position !== 'sticky') return;
       (document.querySelector('.plan .is-highlighted') ?? (note?.textContent ? note : null))?.scrollIntoView({ block: 'nearest' });
     });
   }

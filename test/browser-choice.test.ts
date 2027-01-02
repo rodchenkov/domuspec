@@ -1,10 +1,10 @@
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { buildSite } from '../src/site/build.js';
-import { makeHome } from './helpers.js';
+import { list, makeHome } from './helpers.js';
 
 let site: string;
 let browser: Browser;
@@ -127,6 +127,45 @@ test.each([[700, true], [480, false]])('on a phone %i px high, the plan stays in
   await page.evaluate(() => window.scrollTo(0, 1500));
   const box = await page.locator('.plan-card').boundingBox();
   expect(box && box.y >= 0 && box.y < height).toBe(stays);
+});
+
+test.each([[844, 390], [375, 553], [1280, 560]])('on a low screen of %i x %i px an opened breaker stays where it is', async (width, height) => {
+  await page.setViewportSize({ width, height });
+  await open('electrical.html');
+  const row = page.locator('[data-item="pd-bathroom"]');
+  await row.evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 80));
+  const before = (await row.boundingBox())?.y;
+  await row.click();
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect((await row.boundingBox())?.y).toBe(before);
+});
+
+test('on a phone a breaker for many places that are not on the plan does not hide the list', async () => {
+  const root = makeHome({});
+  cpSync('example', root, { recursive: true });
+  const places = Array.from({ length: 12 }, (_, i) => ({ id: `loc-cellar-${i}`, name: `Cellar room number ${i}`, kind: 'room', parent: 'loc-home' }));
+  appendFileSync(join(root, 'inventory/locations.yaml'), `\n${list('locations', ...places).replace('locations:\n', '')}`);
+  const file = join(root, 'inventory/electrical.yaml');
+  const many = { id: 'circ-cellar', protective_device: 'pd-bathroom', serves: places.map(p => p.id), loads: 'Lights', cable: 'TBD' };
+  writeFileSync(file, `${readFileSync(file, 'utf8').trimEnd()}\n${list('circuits', many).replace('circuits:\n', '')}`);
+  buildSite(root);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open('electrical.html', join(root, 'site'));
+  await page.locator('[data-item="pd-bathroom"]').click();
+  expect(await page.locator('#plan-note').textContent()).toMatch(/12 places are not on the plan: Cellar room number 0, /);
+  expect((await page.locator('.plan-card').boundingBox())?.height).toBeLessThan(380);
+});
+
+test('a plan saved for both themes stays light on its sheet', async () => {
+  const root = makeHome({});
+  cpSync('example', root, { recursive: true });
+  const plan = join(root, 'plan', readdirSync(join(root, 'plan')).find(f => f.endsWith('.svg')) ?? '');
+  const svg = readFileSync(plan, 'utf8').replace(/<svg([^>]*?) style="[^"]*"/, '<svg$1').replace('<svg', '<svg style="color-scheme: light dark;"');
+  writeFileSync(plan, svg);
+  buildSite(root);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open('electrical.html', join(root, 'site'));
+  expect(await page.$$eval('.plan', all => all.map(p => getComputedStyle(p).colorScheme))).toEqual(['light', 'light']);
 });
 
 test('long names of a room and a floor fit a phone', async () => {

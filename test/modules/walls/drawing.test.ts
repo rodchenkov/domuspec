@@ -219,3 +219,18 @@ test('a room is summed up by its walls, or by where they are recorded', () => {
   expect(summary('loc-inner', wall())).toMatch(/This room is inside .*Living room/);
   expect(summary('loc-b', wall())).toBe('');
 });
+
+test.each([
+  ['an unknown length', { length: 'TBD' }],
+  ['a malformed height', { height: 'high' }],
+  ['an opening with an unknown edge', { openings: [{ ...OPENING, to: 'TBD' }] }],
+  ['a filling with an unknown edge', { openings: [{ ...OPENING, fillings: [{ kind: 'door', from: 900, to: 'TBD', bottom: 0, top: 2300 }] }] }],
+  ['a filling of an unknown kind', { openings: [{ ...OPENING, fillings: [{ ...OPENING.fillings[0], kind: 'TBD' }] }] }],
+  ['an opening beyond the wall', { openings: [{ ...OPENING, to: 5000 }] }],
+  ['something missing', { missing: 'The height behind the cupboard' }],
+  ['something missing in an opening', { openings: [{ ...OPENING, ...SURE, missing: 'The trim' }] }],
+])('a wall with %s has no tick and does not count as verified', (_what, extra) => {
+  expect(page(wall())).toContain('is-verified" role="img"');
+  expect(page(wall(extra))).not.toContain('is-verified" role="img"');
+  expect(wallsModule.progress(load(wall(extra))).verified).toBe(0);
+});

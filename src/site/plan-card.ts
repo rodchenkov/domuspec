@@ -37,12 +37,17 @@ export function planData(home: Home, links: PlanLink[], floors: Floor[]): PlanDa
     links: Object.fromEntries(links.map(({ itemId, locations, note, parts, room }) => {
       const shapes = new Set<string>();
       const notes = note ? [note] : [];
+      const undrawn: string[] = [];
       for (const location of locations) {
         const shape = resolveShape(home, location, drawn);
-        if (shape) shapes.add(shape);
-        if (shape === location) continue;
-        notes.push(`'${nameOf(home, location)}' is not on the plan${shape ? `; it is in '${nameOf(home, shape)}'` : ''}.`);
+        if (!shape) undrawn.push(nameOf(home, location));
+        else {
+          shapes.add(shape);
+          if (shape !== location) notes.push(`'${nameOf(home, location)}' is not on the plan; it is in '${nameOf(home, shape)}'.`);
+        }
       }
+      if (undrawn.length === 1) notes.push(`'${undrawn[0]}' is not on the plan.`);
+      if (undrawn.length > 1) notes.push(`${undrawn.length} places are not on the plan: ${undrawn.join(', ')}.`);
       const passedOn = room && resolveShape(home, room, drawn);
       return [itemId, { shapes: [...shapes], notes, ...(parts && { parts }), ...(passedOn && { room: passedOn }) }];
     })),

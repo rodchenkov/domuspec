@@ -1,8 +1,10 @@
+import { ancestors } from '../../core/locations.js';
+import { acceptedFor } from '../../core/progress.js';
 import { isVerified } from '../../core/rules.js';
 import type { Home, RecordEntry } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
 import { legend, verifiedMark } from '../../site/icons.js';
-import { recordsOf } from './records.js';
+import { lacks, recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
 const KINDS: Record<string, string> = { mcb: 'Breaker', rcd: 'RCD', rcbo: 'RCBO', switch: 'Main switch', spd: 'Surge protection', TBD: 'Kind unknown' };
@@ -29,20 +31,28 @@ ${loose.length > 0 ? `<section class="board card"><h2>Circuits without a known b
 ${devices.length > 0 ? legend() : ''}`;
 }
 
-/** The breakers whose own circuits serve one of the places. What is above them would stand in every room. */
-export function breakersOf(home: Home, places: string[]): string {
+/**
+ * The breakers whose own circuits serve one of the places. What is above them would stand in every room.
+ * A circuit recorded for the floor or the home around the room may serve it too, so it is listed with that place.
+ */
+export function breakersOf(home: Home, room: string, places: string[]): string {
   const circuits = recordsOf(home, 'circuits').filter(shown);
-  const here = circuits.filter(c => c.data.status === 'active' && [c.data.serves].flat().some(id => places.includes(String(id))));
-  const row = (id: string, name: unknown, position: unknown, value: string, isSure: boolean) =>
+  const around = ancestors(home, room).filter(id => !places.includes(id));
+  const serving = (ids: string[]) => circuits.filter(c => c.data.status === 'active' && [c.data.serves].flat().some(id => ids.includes(String(id))));
+  const own = serving(places);
+  const here = [...own, ...serving(around).filter(c => !own.includes(c))];
+  /** The nearest place around the room that the circuits are recorded for, unless one of them is for the room itself. */
+  const wider = (some: RecordEntry[]) => some.some(c => own.includes(c)) ? undefined : around.find(id => some.some(c => [c.data.serves].flat().includes(id)));
+  const row = (id: string, name: unknown, position: unknown, value: string, isSure: boolean, place?: string) =>
     `<li><a class="row" href="electrical.html#${escapeHtml(id)}"><span class="position">${escapeHtml(isUnknown(position) ? '?' : position)}</span>
-<span class="row-name">${escapeHtml(name)}</span><span class="value">${escapeHtml(value)}</span>${verifiedMark(isSure)}</a></li>`;
+<span class="row-name">${escapeHtml(name)}${place ? ` <small>recorded for '${escapeHtml(locationName(home, place))}'</small>` : ''}</span><span class="value">${escapeHtml(value)}</span>${verifiedMark(isSure)}</a></li>`;
 
   const devices = shownDevices(home).filter(d => d.data.status === 'active');
   const known = new Set(devices.map(d => d.id));
   const rows = [
     ...devices.filter(d => here.some(c => c.data.protective_device === d.id)).map(d => row(d.id, d.data.name ?? d.id, d.data.position,
-      isUnknown(d.data.rating) ? 'not recorded' : String(d.data.rating), isDeviceVerified(d, circuits.filter(c => c.data.protective_device === d.id)))),
-    ...here.filter(c => !known.has(String(c.data.protective_device))).map(c => row(c.id, c.data.name ?? c.id, undefined, 'breaker not recorded', false)),
+      isUnknown(d.data.rating) ? 'not recorded' : String(d.data.rating), isDeviceVerified(d, circuits.filter(c => c.data.protective_device === d.id)), wider(here.filter(c => c.data.protective_device === d.id)))),
+    ...here.filter(c => !known.has(String(c.data.protective_device))).map(c => row(c.id, c.data.name ?? c.id, undefined, 'breaker not recorded', false, wider([c]))),
   ];
   return rows.length > 0 ? `<ul class="rows">${rows.join('\n')}</ul>` : '';
 }
@@ -70,9 +80,12 @@ export function groupsOf(devices: RecordEntry[]): Group[] {
   return [...groups].filter(([, own]) => own.length > 0).map(([rcd, own]) => ({ ...(rcd && { rcd }), devices: own }));
 }
 
-/** A tick on a row speaks for everything that opens with it. */
+/** A tick on a row speaks for everything that opens with it. What is unknown cannot be verified, whatever the record says. */
 export function isDeviceVerified(device: RecordEntry, circuits: RecordEntry[]): boolean {
-  return [device, ...circuits].every(record => isVerified(record.data, sourcesOf(record)));
+  return [device, ...circuits].every(record => {
+    const required = electricalRegistry.lists.find(l => l.name === record.list)?.requiredFields ?? [];
+    return isVerified(record.data, sourcesOf(record)) && !record.data.missing && !required.some(field => lacks(record, field));
+  });
 }
 
 function deviceList(home: Home, devices: RecordEntry[], circuits: RecordEntry[]): string {
@@ -97,10 +110,12 @@ ${circuits.length > 0 ? `<ul class="circuits">${circuits.map(c => circuitItem(ho
 
 function circuitItem(home: Home, circuit: RecordEntry): string {
   const { serves, loads, cable } = circuit.data;
-  const names = [serves ?? 'TBD'].flat().map(id => id === 'TBD' ? 'not recorded' : home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id);
+  const names = [serves ?? 'TBD'].flat().map(id => id === 'TBD' ? 'not recorded' : locationName(home, id));
   return `<li>${nameOf(circuit)}<p class="facts">${escapeHtml(known('loads', loads))} · ${escapeHtml(known('cable', cable, 'cable '))}</p>
 <p class="facts">Rooms: ${names.map(escapeHtml).join(', ')}</p>${markOf(circuit)}</li>`;
 }
+
+const locationName = (home: Home, id: unknown) => home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id;
 
 /** Only active circuits can be chosen, because only they have a link to the plan. */
 function nameOf({ id, data }: RecordEntry): string {
@@ -115,5 +130,5 @@ function known(field: string, value: unknown, prefix = ''): string {
   return isUnknown(value) ? `${field} not recorded` : `${prefix}${value}`;
 }
 
-const sourcesOf = (record: RecordEntry) => electricalRegistry.lists.find(l => l.name === record.list)?.acceptedSources ?? [];
+const sourcesOf = (record: RecordEntry) => acceptedFor(record, electricalRegistry);
 const markOf = (record: RecordEntry) => sourceMark(record.data, sourcesOf(record));

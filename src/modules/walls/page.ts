@@ -3,8 +3,9 @@ import type { Home } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
 import { verifiedMark } from '../../site/icons.js';
 import { pieces, shown, wallDrawing } from './drawing.js';
-import { type Box, isComplete, isKnown, type Wall, wallsOf } from './records.js';
+import { type Box, isKnown, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES } from './schema.js';
+import { isComplete } from './sizes.js';
 import { sizeProblems } from './sizes.js';
 
 export function wallsPage(home: Home): string {

@@ -3,7 +3,7 @@ import { countVerified } from '../../core/progress.js';
 import { findCycle, recordError } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress, RecordEntry } from '../../core/types.js';
 import { breakersOf, electricalPage } from './page.js';
-import { recordsOf } from './records.js';
+import { lacks, recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
 const isActive = (record: RecordEntry) => record.data.status === 'active';
@@ -72,7 +72,7 @@ function check(home: Home): Finding[] {
 
 function progress(home: Home): Progress {
   const records = electricalRegistry.lists.flatMap(({ name }) => home.records.filter(r => r.list === name && isActive(r)));
-  const counts = countVerified(records);
+  const counts = countVerified(records, electricalRegistry);
   if (home.unreadable.includes(electricalRegistry.file)) {
     return { state: 'in-progress', ...counts, missing: [`${electricalRegistry.file} cannot be read`] };
   }
@@ -83,7 +83,7 @@ function progress(home: Home): Progress {
     const own = records.filter(r => r.list === name);
     if (own.length === 0) return [`No ${title} yet`];
     return requiredFields.flatMap(field => {
-      const unknown = own.filter(r => [r.data[field] ?? 'TBD'].flat().includes('TBD')).length;
+      const unknown = own.filter(r => lacks(r, field)).length;
       return unknown > 0 ? [`${title}: ${field.replaceAll('_', ' ')} unknown for ${unknown}`] : [];
     });
   });
@@ -100,6 +100,6 @@ export const electricalModule: Module = {
   progress,
   page: electricalPage,
   planLinks,
-  roomSummary: { title: 'Breakers', of: (home, _room, places) => breakersOf(home, places) },
+  roomSummary: { title: 'Breakers', of: breakersOf },
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

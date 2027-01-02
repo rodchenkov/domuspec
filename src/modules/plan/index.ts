@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { activeRooms, ancestors, isRoot, locationsRegistry } from '../../core/locations.js';
 import { countVerified } from '../../core/progress.js';
-import { sourceProblems } from '../../core/rules.js';
+import { isVerified, sourceProblems } from '../../core/rules.js';
 import type { Finding, FloorEntry, Home, Module, Progress, RecordEntry, Source } from '../../core/types.js';
 import { type PlanFile, readPlan } from './drawio.js';
 
@@ -105,9 +105,9 @@ function checkPlan(home: Home, entry: FloorEntry, plan: PlanFile): Finding[] {
 function progress(home: Home): Progress {
   const floors = loadFloors(home);
   const rooms = activeRooms(home);
-  const records = countVerified(rooms);
+  const records = countVerified(rooms, locationsRegistry);
   const total = floors.length + records.total;
-  const verified = floors.filter(f => f.entry.verification === 'verified').length + records.verified;
+  const verified = floors.filter(f => isVerified({ ...f.entry }, ACCEPTED_SOURCES)).length + records.verified;
   if (!readable(home)) return { state: 'in-progress', total, verified, missing: [`${locationsRegistry.file} cannot be read`] };
   if (total === 0) return { state: 'not-started', total, verified, missing: [] };
 

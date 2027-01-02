@@ -2,6 +2,14 @@ import { type Box, isKnown, type Size, type Wall } from './records.js';
 
 interface Place { label: string; box: Box }
 
+/** Whether the wall and everything on it is verified. What is unknown or impossible cannot be, whatever the record says. */
+export function isComplete(wall: Wall): boolean {
+  return wall.verified && !wall.record.data.missing && wall.length !== undefined && wall.height !== undefined
+    && wall.openings !== undefined
+    && wall.openings.every(o => o.verified && !o.own?.missing && isKnown(o) && o.fillings.every(f => isKnown(f) && f.kind !== 'TBD'))
+    && sizeProblems(wall).length === 0;
+}
+
 /** What cannot be true. An unknown size is not compared. */
 export function sizeProblems(wall: Wall): string[] {
   const openings = (wall.openings ?? []).map((opening, index) => ({ opening, label: `Opening ${index + 1}`, box: opening as Box }));

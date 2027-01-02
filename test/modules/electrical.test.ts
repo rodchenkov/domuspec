@@ -35,6 +35,20 @@ test('a complete board has no findings and is filled', () => {
   expect(progress).toEqual({ state: 'filled', total: 6, verified: 0, missing: [] });
 });
 
+test('a source that is not enough does not count as verified', () => {
+  const told = { verification: 'verified', source: 'owner' };
+  expect(inspect([device('pd-a', '1', told)], [circuit('circ-a', 'pd-a', ['loc-kitchen'], told)]).progress).toMatchObject({ verified: 0 });
+});
+
+test('a room also lists what is recorded for the home around it, and says so', () => {
+  const summary = (circuits: Data[]) => electricalModule.roomSummary?.of(inspect(DEVICES, circuits).home, 'loc-kitchen', ['loc-kitchen']) ?? '';
+  const around = summary([circuit('circ-a', 'pd-a', ['loc-home'])]);
+  expect(around).toContain('href="electrical.html#pd-a"');
+  expect(around).toContain("recorded for 'A name'");
+  expect(summary([circuit('circ-a', 'pd-a', ['loc-home']), circuit('circ-b', 'pd-a', ['loc-kitchen'])])).not.toContain('recorded for');
+  expect(summary([circuit('circ-x', 'TBD', ['loc-home'])])).toContain("recorded for 'A name'");
+});
+
 test('a room is summed up by the breakers whose own circuits serve it', () => {
   const summary = (devices: Data[], circuits: Data[], places = ['loc-kitchen']) => electricalModule.roomSummary?.of(inspect(devices, circuits).home, 'loc-kitchen', places) ?? '';
   const named = [RCD, device('pd-a', '2', { name: 'Oven <1>', upstream: 'pd-rcd' }), device('pd-b', '3', { name: 'Bath' })];

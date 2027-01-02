@@ -103,6 +103,7 @@ test('is verified when every floor and room is', () => {
   expect(verify(sure, sure)).toEqual({ state: 'verified', total: 2, verified: 2, missing: [] });
   expect(verify(sure, {})).toMatchObject({ state: 'filled', verified: 1 });
   expect(verify({}, sure)).toMatchObject({ state: 'filled', verified: 1 });
+  expect(verify({ ...sure, source: 'told' }, sure)).toMatchObject({ state: 'filled', verified: 1 });
 });
 
 test('says when the locations cannot be read', () => {
