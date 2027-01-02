@@ -76,6 +76,8 @@ electrical work stays on top.
 
 **Settings.** The theme: light, dark, or as the system. Below it, the modules that are not in this home, and the build number.
 
+**Icons.** Material Design Icons, filled, as in Home Assistant. The owner chose them after seeing three sets side by side.
+
 **Marks.** A tick means verified, a dashed circle means not verified.
 
 ## How it is built
@@ -147,6 +149,15 @@ Pages:
 - The bar on a phone holds five entries, and the settings are one of them. A sixth will need "More"; it is not built now
 - "Not in this home" moves from the overview to the settings. The build number also stays at the bottom of every page
 
+Icons:
+
+- Only the icons in use are copied into the project, from `@mdi/svg` 7.4.47, and written into the pages. The set is not a
+  dependency. From the comparison: `home`, `wall`, `lightning-bolt`, `cog`, `menu`, `alert`, `check` and `close`
+- They stay under Apache 2.0, while DomuSpec is under MIT. A file with the text of the licence, the source and the list of
+  copied icons lies beside them and is part of the published package. An icon that is changed is marked as changed
+- No logos of companies. The logo of DomuSpec and the dashed circle are drawn for DomuSpec; the set has no such circle
+- Every module names its own icon
+
 Look:
 
 - The colours of today, slightly adjusted, and the fonts of the system. The logo is a first sketch: a small floor plan on teal
@@ -158,6 +169,9 @@ Look:
 | Separate pages with a shared frame, the choice in the address | Builds on what exists, and can be read without the script. Each section loads a page | **Chosen by the owner** |
 | One page for the whole website | Changes sections at once and holds the plan once. Needs the script, and old addresses stop working | Rejected |
 | A framework such as React | New dependencies and a second build, with nothing that the owner would see | Not offered |
+
+Icons: Lucide (ISC) and Tabler Icons (MIT) have thin lines. They lack a floor plan, a radiator and a fuse, which later modules
+may need.
 
 Layouts: a full-height menu without a header, and tabs in the header without a menu, were shown and not chosen.
 
