@@ -24,7 +24,7 @@ You need [Node.js](https://nodejs.org) 24 or later, [Git](https://git-scm.com), 
 empty folder:
 
 ```sh
-npx github:rodchenkov/domuspec#v0.4.0 init --kind apartment
+npx github:rodchenkov/domuspec#semver:x init --kind apartment
 npm install
 npx domuspec serve
 ```

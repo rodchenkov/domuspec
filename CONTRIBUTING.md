@@ -22,12 +22,13 @@ Versions follow [SemVer](https://semver.org). Before 1.0:
 
 ## Release
 
-1. In the pull request, run `npm version 0.2.0 --no-git-tag-version` with the new version, and put the same version into the
-   command in `README.md`. A test checks that they agree.
-2. Merge it. The `README` does not work until the next step is done, so do it right away.
-3. Set the tag on the merge commit: `git tag -a v0.2.0 -m "DomuSpec 0.2.0"`, then `git push origin v0.2.0`.
-4. In an empty folder, follow the start in `README.md`. `npx domuspec --version` must print the version without `-dev`.
+The version in `package.json` decides. After a merge, when all tests on `main` pass, GitHub Actions sets the tag, creates the
+release on GitHub, and installs it the way `README.md` says. When the version already has a tag, nothing is released.
+
+1. In every pull request that changes what the tool does, run `npm version 0.5.0 --no-git-tag-version` with the new version.
+   A change only in the documentation or the tests needs no new version.
+2. Merge it, and look whether the jobs `release` and `install` passed.
+
+`README.md` contains no version: `#semver:x` is the newest tag.
 
 Never move or reuse a tag. If something is wrong, make a new version.
-
-The first pull request after a release raises the version. Otherwise its builds look older than the release.
