@@ -1,14 +1,17 @@
-import { activeRooms, ancestors } from '../../core/locations.js';
+import { activeRooms, ancestors, isRoot } from '../../core/locations.js';
 import type { Home } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
 import { pieces, shown, wallDrawing } from './drawing.js';
 import { type Box, isKnown, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES } from './schema.js';
+import { sizeProblems } from './sizes.js';
 
 export function wallsPage(home: Home): string {
   const names = new Map(home.records.filter(r => r.list === 'locations').map(r => [r.id, String(r.data.name ?? r.id)]));
   const walls = wallsOf(home);
-  const rooms = new Set([...activeRooms(home).map(r => r.id), ...walls.map(w => w.room).filter(id => names.has(id))]);
+  // A place in a room can be on the plan too, so it can be selected.
+  const places = home.records.filter(r => r.list === 'locations' && r.data.status === 'active' && !isRoot(r) && r.data.kind !== 'floor');
+  const rooms = new Set([...places.map(r => r.id), ...walls.map(w => w.room).filter(id => names.has(id))]);
   const sections = [...rooms].map(id => {
     const own = walls.filter(w => w.room === id);
     return section(id, names.get(id) ?? id, own.length > 0 ? wallList(own) : `<p>${escapeHtml(whyEmpty(home, walls, names, id))}</p>`, own.length === 0);
@@ -26,7 +29,8 @@ ${content}</section>`;
 
 function whyEmpty(home: Home, walls: Wall[], names: Map<string, string>, room: string): string {
   const around = ancestors(home, room).slice(1).find(id => walls.some(w => w.room === id) && activeRooms(home).some(r => r.id === id));
-  return around ? `This room is inside '${names.get(around)}'. Its walls are recorded there.` : 'No walls are recorded for this room.';
+  const place = activeRooms(home).some(r => r.id === room) ? 'room' : 'place';
+  return around ? `This ${place} is inside '${names.get(around)}'. Its walls are recorded there.` : `No walls are recorded for this ${place}.`;
 }
 
 function wallList(walls: Wall[]): string {
@@ -40,9 +44,9 @@ function wallArticle(wall: Wall, longest: number): string {
     : [length === undefined ? 'length not recorded' : `length ${shown(length, verified)}`,
       height === undefined ? 'height not recorded' : `height ${shown(height, verified)}`].join(' · ');
   const drawing = wallDrawing(wall, longest);
-  const notes = [freeWall(wall), ...(openings ? missingBoxes(wall, drawing !== '') : ['Openings are not recorded.'])].filter(Boolean);
-  const unsure = (Array.isArray(record.data.openings) ? record.data.openings : []).flatMap((data, index) =>
-    data?.verification === undefined ? [] : [`<div class="opening-mark"><p class="facts">Opening ${index + 1}</p>${sourceMark(data, ACCEPTED_SOURCES)}</div>`]);
+  const notes = [freeWall(wall), sizeProblems(wall).length > 0 && 'The sizes contradict each other.', ...(openings ? missingBoxes(wall, drawing !== '') : ['Openings are not recorded.'])].filter(note => typeof note === 'string' && note !== '');
+  const unsure = (openings ?? []).flatMap(({ own }, index) =>
+    own ? [`<div class="opening-mark"><p class="facts">Opening ${index + 1}</p>${sourceMark(own, ACCEPTED_SOURCES)}</div>`] : []);
   return `<article class="wall">${nameOf(wall)}
 <p class="facts">${size}</p>${sourceMark(record.data, ACCEPTED_SOURCES)}
 ${drawing && `<div class="drawing">${drawing}</div>`}

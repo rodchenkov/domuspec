@@ -15,6 +15,8 @@ export interface Filling extends Box { kind: 'door' | 'window' | 'TBD' }
 export interface Opening extends Box {
   fillings: Filling[];
   verified: boolean;
+  /** Its data, when it says itself how sure it is. Otherwise it is as sure as its wall. */
+  own: Record<string, unknown> | undefined;
 }
 
 export interface Wall {
@@ -41,7 +43,7 @@ export function wallsOf(home: Home): Wall[] {
       room: typeof room === 'string' ? room : 'TBD',
       length: size(length) || undefined,
       height: size(height) || undefined,
-      openings: Array.isArray(openings) ? openings.filter(isMapping).map(data => readOpening(data, verified)) : undefined,
+      openings: Array.isArray(openings) ? openings.map(data => readOpening(mapping(data), verified)) : undefined,
       verified,
       record,
     };
@@ -49,11 +51,13 @@ export function wallsOf(home: Home): Wall[] {
 }
 
 function readOpening(data: Record<string, unknown>, wallVerified: boolean): Opening {
-  const fillings = Array.isArray(data.fillings) ? data.fillings.filter(isMapping) : [];
+  const fillings = data.fillings === undefined ? [] : [data.fillings].flat().map(mapping);
+  const own = ['verification', 'source', 'checked_on', 'missing'].some(field => data[field] !== undefined) ? data : undefined;
   return {
     ...readBox(data),
     fillings: fillings.map(filling => ({ ...readBox(filling), kind: filling.kind === 'door' || filling.kind === 'window' ? filling.kind : 'TBD' })),
-    verified: data.verification === undefined ? wallVerified : isVerified(data),
+    verified: own ? isVerified(own) : wallVerified,
+    own,
   };
 }
 
@@ -61,6 +65,8 @@ export function isKnown<T extends Box>(box: T): box is T & KnownBox {
   return [box.from, box.to, box.bottom, box.top].every(value => value !== undefined);
 }
 
+/** Something malformed stays in its list, with unknown sizes, so that its place does not look empty. */
+const mapping = (value: unknown): Record<string, unknown> => isMapping(value) ? value : {};
 const readBox = ({ from, to, bottom, top }: Record<string, unknown>): Box => ({ from: size(from), to: size(to), bottom: size(bottom), top: size(top) });
 const size = (value: unknown): Size => Number.isInteger(value) && (value as number) >= 0 ? value as number : undefined;
 const isVerified = (data: Record<string, unknown>) => data.verification === 'verified' && sourceProblems(data, ACCEPTED_SOURCES).length === 0;

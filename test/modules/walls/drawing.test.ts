@@ -118,6 +118,45 @@ test('says why an opening is not sure', () => {
   expect(html).toContain('Unconfirmed: Trim hides the edges');
 });
 
+test('an opening that forgot its verification does not look measured', () => {
+  const html = page(wall({ openings: [{ ...OPENING, source: 'photo', missing: 'Trim hides the edges' }] }));
+  expect(html).toContain('Free wall, without trim: ~900, ~1200');
+  expect(html).toContain('not verified: photo');
+  expect(html).toContain('Unconfirmed: Trim hides the edges');
+});
+
+test.each([
+  ['an entry that is not an opening', [{ ...OPENING, to: 1700, fillings: [] }, 'door 3000-3900']],
+  ['only such an entry', ['door 3000-3900']],
+  ['swapped edges', [{ ...OPENING, from: 3300, to: 900, fillings: [] }]],
+  ['a door that is not inside its opening', [{ ...OPENING, fillings: [{ ...OPENING.fillings[0], from: 500 }] }]],
+  ['openings that overlap', [OPENING, { ...OPENING, from: 3000, to: 4000, fillings: [] }]],
+  ['an opening beyond the wall', [{ ...OPENING, to: 9000 }]],
+])('does not call a part of the wall free: %s', (_, openings) => {
+  const html = page(wall({ openings }));
+  expect(pieces(read({ openings }))).toEqual([]);
+  expect(html).not.toContain('Free wall');
+  expect(html).toMatch(/The sizes contradict each other\.|Not on the drawing: opening/);
+});
+
+test('a drawing without all openings does not look like an empty wall', () => {
+  expect(labels(draw({ openings: 'TBD' }))).toContain('openings not recorded');
+  expect(draw({ openings: 'TBD' })).toContain('wall-face is-incomplete');
+  expect(draw({ openings: [{ ...OPENING, from: 'TBD' }] })).toContain('wall-face is-incomplete');
+  expect(draw({ openings: [] })).not.toContain('is-incomplete');
+  expect(draw()).not.toContain('is-incomplete');
+});
+
+test('a place in a room says where the walls are', () => {
+  const root = validHome({
+    'inventory/locations.yaml': list('locations', HOME, room('loc-a', { name: 'Living room' }), { id: 'loc-corner', name: 'Kitchen', kind: 'spot', parent: 'loc-a' }),
+    'inventory/walls.yaml': list('walls', wall()),
+  });
+  const corner = sectionOf(wallsPage(loadHome(root, [wallsModule])), 'loc-corner');
+  expect(corner).toMatch(/<section[^>]* hidden/);
+  expect(corner).toContain('This place is inside &#39;Living room&#39;. Its walls are recorded there.');
+});
+
 test('has a section for each room, hidden when it has no walls', () => {
   const html = page(wall());
   expect(sectionOf(html, 'loc-a')).toContain('Garden wall');

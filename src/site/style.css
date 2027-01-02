@@ -79,6 +79,7 @@ button.is-selected { background: var(--select); border-color: #b7851b; }
 .wall-drawing text { fill: var(--ink); font-variant-numeric: tabular-nums; }
 .wall-drawing :is(rect, path) { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .wall-drawing .wall-face { fill: #f4f6f7; }
+.wall-drawing .wall-face.is-incomplete { fill: var(--warn-ground); }
 .wall-drawing .opening { fill: var(--paper); }
 .wall-drawing .door { fill: #efe3d3; }
 .wall-drawing .window { fill: #d8ecf8; }

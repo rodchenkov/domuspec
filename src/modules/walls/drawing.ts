@@ -1,5 +1,6 @@
 import { escapeHtml } from '../../site/html.js';
 import { isKnown, type KnownBox, type Opening, type Size, type Wall } from './records.js';
+import { sizeProblems } from './sizes.js';
 
 /** A part of a wall between two edges, from left to right. */
 export interface Piece { from: number; to: number; free: boolean; verified: boolean }
@@ -9,9 +10,9 @@ interface Mark { at: number; verified: boolean }
 /** A number as it is shown. What nobody measured has a `~`. */
 export const shown = (value: Size, verified: boolean) => value === undefined ? '?' : `${verified ? '' : '~'}${value}`;
 
-/** Between all known edges, from 0 to the length. Empty when the length, the openings or an edge of an opening is unknown. */
+/** Between all known edges, from 0 to the length. Empty when one of them is unknown, or when the sizes contradict each other. */
 export function pieces(wall: Wall): Piece[] {
-  if (wall.length === undefined || !wall.openings?.every(isKnown)) return [];
+  if (wall.length === undefined || !wall.openings?.every(isKnown) || sizeProblems(wall).length > 0) return [];
   const openings = wall.openings;
   const marks = positions(wall, wall.length);
   return marks.slice(1).flatMap((end, index) => {
@@ -72,6 +73,8 @@ export function wallDrawing(wall: Wall, longest: number): string {
     return `<text ${classes('word', verified)} x="${x}" y="${middle}" dy=".35em" text-anchor="middle"${turn}>${text}</text>`;
   }
 
+  const face = { from: 0, to: length, bottom: 0, top: height };
+  const isComplete = wall.openings?.every(o => isKnown(o) && o.fillings.every(isKnown));
   const marks = positions(wall, length);
   const below = rows(marks.map(({ at, verified }) => ({ x: at, text: shown(at, verified), verified })), floor + line, font);
   const chain = floor + line * (below.count + 0.5);
@@ -91,7 +94,8 @@ export function wallDrawing(wall: Wall, longest: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wall-drawing" viewBox="0 ${start} ${length} ${end + font / 2 - start}" role="img"`
     + ` aria-label="${escapeHtml(`${wall.name}, ${shown(length, wall.verified)} x ${shown(height, wall.verified)}`)}"`
     + ` font-size="${font}" style="width:${Number((length / Math.max(longest, length) * 100).toFixed(2))}%">`
-    + rect('wall-face', { from: 0, to: length, bottom: 0, top: height }, wall.verified)
+    + rect(`wall-face${isComplete ? '' : ' is-incomplete'}`, face, wall.verified)
+    + (wall.openings ? '' : word('openings not recorded', face, false))
     + openings.join('') + below.svg + ticks + sizes.svg + side.join('') + '</svg>';
 }
 

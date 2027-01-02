@@ -78,6 +78,14 @@ test('only a measurement in the home verifies a wall or an opening', () => {
   expect(inspect(opening({ ...SURE, checked_on: '2027-01-01' })).brief).toEqual([]);
 });
 
+test.each([['source', 'photo'], ['checked_on', '2027-01-01'], ['missing', 'The edges are behind the trim']])(
+  'an opening with %s but without verification is an error, and is not sure', (field, value) => {
+    const { findings, brief, progress } = inspect(wall({ ...SURE, openings: [{ ...OPENING, [field]: value }] }), other(SURE));
+    expect(brief).toEqual(['error verification wall-a']);
+    expect(findings[0]?.message).toBe("Opening 1: 'verification' is missing.");
+    expect(progress).toMatchObject({ verified: 1 });
+  });
+
 test('is not started without walls', () => {
   expect(inspectFile('walls: []\n').progress).toEqual({ state: 'not-started', total: 0, verified: 0, missing: [] });
 });
