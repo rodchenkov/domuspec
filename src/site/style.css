@@ -72,7 +72,7 @@ footer { padding-top: 0; color: var(--quiet); font-size: .85rem; overflow-wrap: 
 .columns > * { min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 56rem) {
   .columns { grid-template-columns: minmax(20rem, 2fr) 3fr; align-items: start; }
-  .items + .floors { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+  .items + .floors { position: sticky; top: calc(var(--top) + 1rem); max-height: calc(100vh - var(--top) - 2rem); overflow: auto; }
 }
 .modules ul, .devices, .circuits { display: grid; gap: .75rem; margin-top: .75rem; }
 .module, .device, figure { background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
