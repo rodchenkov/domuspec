@@ -11,6 +11,9 @@
   const rooms = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-room]')]);
   const shapes = [...document.querySelectorAll('.plan [data-cell-id^="loc-"]')];
   const plans = /** @type {SVGSVGElement[]} */ ([...document.querySelectorAll('svg.plan')]).map(addHighlight);
+  // Only the page of the walls has these. Those of rooms without walls are hidden until their room is selected.
+  const sections = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-walls-of]')]);
+  const hiddenAtFirst = new Set(sections.filter(s => s.hidden));
   let selected = '';
 
   /** @param {string} id An item or a location. The same one again clears the selection. */
@@ -24,7 +27,14 @@
     for (const draw of plans) draw();
     for (const item of items) mark(item, chosen.has(item.dataset.item ?? ''));
     for (const room of rooms) mark(room, highlighted.has(room.dataset.room ?? ''));
-    note.textContent = link ? link.notes.join(' ') : selected && chosen.size === 0 ? 'Nothing is recorded for this room.' : '';
+    for (const section of sections) section.hidden = selected ? !isAbout(section, selected) : hiddenAtFirst.has(section);
+    const isSilent = selected && chosen.size === 0 && !sections.some(s => isAbout(s, selected));
+    note.textContent = link ? link.notes.join(' ') : isSilent ? 'Nothing is recorded for this room.' : '';
+  }
+
+  /** @param {HTMLElement} section @param {string} id A room, or a wall in it. */
+  function isAbout(section, id) {
+    return section.dataset.wallsOf === id || items.some(i => i.dataset.item === id && section.contains(i));
   }
 
   /**

@@ -1,0 +1,74 @@
+# Invented walls. They show a measured wall, hidden edges, a wall without openings, and a size that nobody measured yet.
+walls:
+  - id: wall-living-room-garden
+    name: Wall with the garden door
+    room: loc-living-room
+    length: 4500
+    height: 2600
+    openings:
+      - from: 900
+        to: 3300
+        bottom: 0
+        top: 2300
+        fillings:
+          - { kind: door, from: 900, to: 1700, bottom: 0, top: 2300 }
+          - { kind: window, from: 1700, to: 3300, bottom: 850, top: 2300 }
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: wall-living-room-street
+    name: Wall to the street
+    room: loc-living-room
+    length: 10000
+    height: 2600
+    openings:
+      - from: 1200
+        to: 3000
+        bottom: 850
+        top: 2300
+        fillings:
+          - { kind: window, from: 1200, to: 3000, bottom: 850, top: 2300 }
+      - from: 6500
+        to: 8300
+        bottom: 850
+        top: 2300
+        fillings:
+          - { kind: window, from: 6500, to: 8300, bottom: 850, top: 2300 }
+        verification: assumed
+        source: on-site
+        checked_on: 2027-01-01
+        missing: The edges are behind the trim
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: wall-living-room-tv
+    name: Wall for the TV
+    room: loc-living-room
+    length: 3000
+    height: 2600
+    openings: []
+    status: active
+    verification: verified
+    source: on-site
+    checked_on: 2027-01-01
+
+  - id: wall-living-room-entrance
+    name: Wall to the entrance
+    room: loc-living-room
+    length: 3000
+    height: 2600
+    openings:
+      - from: TBD
+        to: 2400
+        bottom: 0
+        top: 2050
+        fillings:
+          - { kind: door, from: TBD, to: 2400, bottom: 0, top: 2050 }
+    status: active
+    verification: assumed
+    source: owner
+    checked_on: 2027-01-01

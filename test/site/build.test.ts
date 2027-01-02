@@ -42,10 +42,10 @@ test('shows every module with its state, numbers and what is missing', () => {
 
 test('lists modules that are not in this home, and removes their old page', () => {
   const { root, read } = build();
-  writeFileSync(join(root, 'home.yaml'), config('  electrical: absent\n'));
+  writeFileSync(join(root, 'home.yaml'), config('  walls: absent\n  electrical: absent\n'));
   writeFileSync(join(root, 'site/mine.txt'), 'keep me');
   buildSite(root);
-  expect(read('index.html')).toContain('Not in this home: Electrical');
+  expect(read('index.html')).toContain('Not in this home: Walls, Electrical');
   expect(readdirSync(join(root, 'site')).sort()).toEqual(['index.html', 'mine.txt']);
 });
 

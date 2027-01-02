@@ -12,7 +12,7 @@ floor plan. **It documents your home; it does not control it.**
 ## What you get
 
 - **A floor plan** in draw.io, in real millimetres, where every room is known by name
-- **Modules**, filled in one after another. Today: floor plan and electrical. A home skips what it does not have
+- **Modules**, filled in one after another. Today: floor plan, walls and electrical. A home skips what it does not have
 - **An honest status:** what is missing, and what nobody has verified yet
 
 Try it with the invented house in `example/`.
@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org) 24 or later, [Git](https://git-scm.com), 
 empty folder:
 
 ```sh
-npx github:rodchenkov/domuspec#v0.2.0 init --kind apartment
+npx github:rodchenkov/domuspec#v0.3.0 init --kind apartment
 npm install
 npx domuspec serve
 ```
