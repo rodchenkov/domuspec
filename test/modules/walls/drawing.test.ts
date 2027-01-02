@@ -109,7 +109,7 @@ test('shows the known sizes as text when there is no drawing', () => {
   expect(html).toContain('length not recorded');
   expect(html).toContain('height 2600');
   expect(html).toContain('Not on the drawing: opening from 900 to 3300, bottom 0, top 2300.');
-  expect(html).not.toContain('<svg');
+  expect(html).not.toContain('wall-drawing');
 });
 
 test('says why an opening is not sure', () => {

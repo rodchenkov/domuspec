@@ -179,7 +179,7 @@ figcaption { margin-bottom: .4rem; }
 /* The numbers at the ends of a wall stand outside the picture. */
 /* Its letters are 2.7 % of the inner width, so a narrow card scrolls instead of making them too small. */
 .wall-scroll { overflow-x: auto; }
-.drawing { min-width: 35rem; padding: .5rem 13% .5rem 6%; }
+.drawing { min-width: 35rem; padding: .5rem max(13%, 4.5rem) .5rem max(6%, 2rem); }
 .wall-drawing { display: block; height: auto; overflow: visible; }
 .wall-drawing text { fill: var(--ink); font-variant-numeric: tabular-nums; }
 .wall-drawing :is(rect, path) { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
