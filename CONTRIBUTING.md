@@ -25,9 +25,8 @@ Versions follow [SemVer](https://semver.org). Before 1.0:
 The version in `package.json` decides. After a merge, when all tests on `main` pass, GitHub Actions sets the tag, creates the
 release on GitHub, and installs it the way `README.md` says. When the version already has a tag, nothing is released.
 
-A change can be merged without a release: leave the version as it is. To release everything that is on `main`:
-
-1. In a pull request, with the last change or on its own, run `npm version 0.5.0 --no-git-tag-version` with the new version.
+1. In every pull request that changes what the tool does, run `npm version 0.5.0 --no-git-tag-version` with the new version.
+   A change only in the documentation or the tests needs no new version.
 2. Merge it, and look whether the jobs `release` and `install` passed.
 
 `README.md` contains no version: `#semver:x` is the newest tag.
