@@ -36,6 +36,7 @@ test('someone who copies the examples of the guides gets a home without errors',
   writeFileSync(join(root, 'home.yaml'), `format: 1\nname: Home\n${config}`);
   writeFileSync(join(root, 'rooms.yaml'), rooms);
   expect(await run(root, 'plan', 'draft', 'rooms.yaml')).toMatchObject({ code: 0 });
+  writeFileSync(join(root, 'inventory/walls.yaml'), yamlBlocks('walls').join('\n'));
   writeFileSync(join(root, 'inventory/electrical.yaml'), yamlBlocks('electrical').join('\n'));
   expect((await run(root, 'check')).text).toBe('0 errors, 0 warnings');
   expect((await run(root, 'status')).text).toContain('Floor plan: filled');

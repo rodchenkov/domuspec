@@ -16,7 +16,7 @@ test('a new home passes the check and nothing is started', () => {
   expect(init(root, 'house', '2027-01-01')).toEqual({ created: FILES, kept: [] });
   const home = loadHome(root, modules);
   expect(checkHome(home, modules)).toEqual([]);
-  expect(modules.map(m => m.progress(home).state)).toEqual(['not-started', 'not-started']);
+  expect(modules.map(m => m.progress(home).state)).toEqual(['not-started', 'not-started', 'not-started']);
   expect(home.records[0]).toMatchObject({ id: 'loc-home', data: { kind: 'house', source: 'owner', checked_on: '2027-01-01' } });
   expect(readPlan(readFileSync(join(root, 'plan/template.drawio.svg'), 'utf8')).shapes).toEqual([]);
 });

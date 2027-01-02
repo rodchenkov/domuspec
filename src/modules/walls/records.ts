@@ -1,0 +1,66 @@
+import { sourceProblems } from '../../core/rules.js';
+import type { Home, RecordEntry } from '../../core/types.js';
+import { isMapping } from '../../core/yaml.js';
+import { ACCEPTED_SOURCES } from './schema.js';
+
+/** Millimetres. Undefined when it is TBD, left out or malformed. */
+export type Size = number | undefined;
+
+/** `from` and `to` are measured from the left corner of the wall, `bottom` and `top` from the finished floor. */
+export interface Box { from: Size; to: Size; bottom: Size; top: Size }
+export type KnownBox = { [side in keyof Box]: number };
+
+export interface Filling extends Box { kind: 'door' | 'window' | 'TBD' }
+
+export interface Opening extends Box {
+  fillings: Filling[];
+  verified: boolean;
+}
+
+export interface Wall {
+  id: string;
+  name: string;
+  room: string;
+  length: Size;
+  height: Size;
+  /** Undefined when nobody wrote them down. An empty list means that there are none. */
+  openings: Opening[] | undefined;
+  /** Whether the length and the height were measured. An opening says it for itself. */
+  verified: boolean;
+  record: RecordEntry;
+}
+
+/** The walls in the order of the file, without retired ones. Malformed values count as unknown. */
+export function wallsOf(home: Home): Wall[] {
+  return home.records.filter(r => r.list === 'walls' && r.data.status !== 'retired').map(record => {
+    const { name, room, length, height, openings } = record.data;
+    const verified = isVerified(record.data);
+    return {
+      id: record.id,
+      name: String(name ?? record.id),
+      room: typeof room === 'string' ? room : 'TBD',
+      length: size(length) || undefined,
+      height: size(height) || undefined,
+      openings: Array.isArray(openings) ? openings.filter(isMapping).map(data => readOpening(data, verified)) : undefined,
+      verified,
+      record,
+    };
+  });
+}
+
+function readOpening(data: Record<string, unknown>, wallVerified: boolean): Opening {
+  const fillings = Array.isArray(data.fillings) ? data.fillings.filter(isMapping) : [];
+  return {
+    ...readBox(data),
+    fillings: fillings.map(filling => ({ ...readBox(filling), kind: filling.kind === 'door' || filling.kind === 'window' ? filling.kind : 'TBD' })),
+    verified: data.verification === undefined ? wallVerified : isVerified(data),
+  };
+}
+
+export function isKnown(box: Box): box is KnownBox {
+  return [box.from, box.to, box.bottom, box.top].every(value => value !== undefined);
+}
+
+const readBox = ({ from, to, bottom, top }: Record<string, unknown>): Box => ({ from: size(from), to: size(to), bottom: size(bottom), top: size(top) });
+const size = (value: unknown): Size => Number.isInteger(value) && (value as number) >= 0 ? value as number : undefined;
+const isVerified = (data: Record<string, unknown>) => data.verification === 'verified' && sourceProblems(data, ACCEPTED_SOURCES).length === 0;

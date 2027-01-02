@@ -88,7 +88,7 @@ test('status prints the states, what is missing and the next step', async () => 
   expect(out).toContain('Floor plan: filled, 9 of 12 verified');
   expect(out).toContain('Electrical: in progress, 5 of 20 verified');
   expect(out).toContain('  - circuits: cable unknown for 2');
-  expect(out).toContain('Next: npx domuspec guide electrical');
+  expect(out).toContain('Next: npx domuspec guide walls');
 });
 
 test('status puts errors first, and names absent modules and unchecked files', async () => {
@@ -101,7 +101,7 @@ test('status puts errors first, and names absent modules and unchecked files', a
 
 test('guide names the modules when the name is unknown or missing', async () => {
   for (const args of [['guide'], ['guide', 'gas']]) {
-    expect(await run(makeHome({}), ...args)).toMatchObject({ code: 1, err: expect.stringContaining('plan, electrical') });
+    expect(await run(makeHome({}), ...args)).toMatchObject({ code: 1, err: expect.stringContaining('plan, walls, electrical') });
   }
   expect((await run(makeHome({}), 'guide', 'plan')).code).toBe(0);
 });
