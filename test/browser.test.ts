@@ -10,12 +10,15 @@ import { buildSite } from '../src/site/build.js';
 let site: string;
 let browser: Browser;
 let page: Page;
+/** Decodes screenshots. One for all tests, because opening a page takes long. */
+let reader: Page;
 let problems: string[];
 
 beforeAll(async () => {
   site = mkdtempSync(join(tmpdir(), 'domuspec-site-'));
   buildSite('example', site);
   browser = await chromium.launch();
+  reader = await browser.newPage();
 }, 60_000);
 afterAll(async () => {
   await browser?.close();
@@ -53,7 +56,6 @@ async function colorIn(room: string): Promise<number[]> {
   if (!box) throw new Error(`${room} is not visible`);
   const clip = { x: Math.round(box.x + box.width * 0.15), y: Math.round(box.y + box.height * 0.15), width: 1, height: 1 };
   const png = (await page.screenshot({ clip })).toString('base64');
-  const reader = await browser.newPage();
   const color = await reader.evaluate(async data => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
@@ -62,7 +64,6 @@ async function colorIn(room: string): Promise<number[]> {
     context?.drawImage(image, 0, 0);
     return [...(context?.getImageData(0, 0, 1, 1).data ?? [])].slice(0, 3);
   }, png);
-  await reader.close();
   return color;
 }
 
