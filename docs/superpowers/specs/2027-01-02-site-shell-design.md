@@ -23,7 +23,8 @@ the left.
 
 ## Not goals
 
-Search, a dark theme, translation, printing, editing in the browser, and a page for each room.
+Search, translation, printing, a page for each room, and editing the files of the home in the browser. Also users: there is no
+login, so an icon for a user would do nothing. The owner agreed to leave it out for now.
 
 ## Constraints
 
@@ -44,7 +45,8 @@ Computer
 │ Walls      │ ┌─ content ───────┐ ┌─ Plan ── [G] [U] ┐ │
 │ Electrical │ │                 │ │                  │ │
 │            │ │                 │ │ (Kitchen x)      │ │
-│            │ └─────────────────┘ └──────────────────┘ │
+│            │ │                 │ │                  │ │
+│ Settings   │ └─────────────────┘ └──────────────────┘ │
 └────────────┴──────────────────────────────────────────┘
 
 Phone: header, title, plan, content. The sections are in a bar at the bottom of the screen.
@@ -52,7 +54,8 @@ Phone: header, title, plan, content. The sections are in a bar at the bottom of 
 
 - **Header:** the logo and the name of the home, which lead to the overview, and the problems in the files. It stays in view.
   The problems open as a list. Without problems there is no button
-- **Menu:** the overview and the modules that have a page and are in this home. The current one is marked. **No rooms in the
+- **Menu:** the overview and the modules that have a page and are in this home. The current one is marked. At the bottom of the
+  menu, apart from them, are the settings. **No rooms in the
   menu:** the owner rejected that
 - **Collapsing the menu:** a button at the left of the header, as in Home Assistant. Collapsed, the menu shows only icons, and
   they are larger than in the open menu. The owner chose this over a menu without a button. The name of a section appears
@@ -72,11 +75,14 @@ electrical work stays on top.
 
 **Walls.** The drawings as they are today, in the new cards. With a room chosen, only its walls.
 
+**Settings.** The theme: light, dark, or as the system. Below it, the modules that are not in this home, and the build number.
+
 **Marks.** A tick means verified, a dashed circle means not verified.
 
 ## How it is built
 
-- The pages stay separate files: `index.html`, `walls.html`, `electrical.html`. `layout()` writes the shared frame
+- The pages stay separate files: `index.html`, `walls.html`, `electrical.html`, and the new
+  `settings.html`. `layout()` writes the shared frame
 - The choice is in the address: `walls.html#loc-kitchen`, `electrical.html#pd-kitchen-sockets`. The script puts the chosen
   room into the links of the menu. An unknown ID chooses nothing
 - Every module can say what it knows about a room, as a new optional part of `Module`. The overview contains these summaries
@@ -90,6 +96,15 @@ Menu:
   directly, the menu starts as on the first visit: open on a wide screen, collapsed on a medium one
 - Screen readers always get the names. A phone has the bar at the bottom with names, and no button
 - Without the script the menu is open and there is no button
+
+Settings:
+
+- The first theme is "as the system". The browser remembers a choice, with the same limit as for the menu, and the page must
+  not flash in the other theme while it loads. Without the script the theme follows the system and there is no choice
+- In the dark theme the plan stays on a light sheet, because its colours are the owner's. The drawings of walls belong to the
+  website and become dark
+- Text and marks must be readable in both themes, with a contrast of at least 4.5:1 for text
+- Settings never change the files of the home
 
 Choosing:
 
@@ -130,8 +145,8 @@ Pages:
   rows and summaries are visible
 - On a phone, a wide wall scrolls sideways inside its card, so that its numbers stay readable. The page itself never does
 - On a screen that is too low, the plan does not stay in view, because it would cover the content
-- The bar on a phone holds five sections. A sixth will need "More"; it is not built now
-- "Not in this home" stays on the overview, and the build number at the bottom of every page
+- The bar on a phone holds five entries, and the settings are one of them. A sixth will need "More"; it is not built now
+- "Not in this home" moves from the overview to the settings. The build number also stays at the bottom of every page
 
 Look:
 
