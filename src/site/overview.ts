@@ -3,6 +3,7 @@ import type { Home, Module, Progress } from '../core/types.js';
 import type { Floor } from '../modules/plan/index.js';
 import { missingList, pageHead, withNames } from './frame.js';
 import { escapeHtml } from './html.js';
+import { legend } from './icons.js';
 import { drawnLocations, nameOf, planCard } from './plan-card.js';
 import { resolveShape } from './svg.js';
 
@@ -45,5 +46,5 @@ function placesByShape(home: Home, drawn: Set<string>): Map<string, string[]> {
 function aboutRoom(home: Home, present: Module[], room: string, places: string[]): string {
   const parts = present.flatMap(({ roomSummary: summary }) =>
     summary ? [`<h3 class="group">${escapeHtml(summary.title)}</h3>\n${summary.of(home, room, places) || '<p class="summary-note">Not recorded yet</p>'}`] : []);
-  return `<section class="about card" data-about="${escapeHtml(room)}"><h2>${escapeHtml(nameOf(home, room))}</h2>\n${parts.join('\n')}</section>`;
+  return `<section class="about card" data-about="${escapeHtml(room)}"><h2>${escapeHtml(nameOf(home, room))}</h2>\n${parts.join('\n')}\n${legend()}</section>`;
 }

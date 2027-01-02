@@ -1,7 +1,7 @@
 import { isVerified } from '../../core/rules.js';
 import type { Home, RecordEntry } from '../../core/types.js';
 import { escapeHtml, sourceMark } from '../../site/html.js';
-import { verifiedMark } from '../../site/icons.js';
+import { legend, verifiedMark } from '../../site/icons.js';
 import { recordsOf } from './records.js';
 import { electricalRegistry } from './schema.js';
 
@@ -26,7 +26,7 @@ ${deviceList(home, devices.filter(d => d.data.board === board.id), circuits)}</s
 ${onBoards.join('\n')}
 ${elsewhere.length > 0 ? `<section class="board card"><h2>Board unknown</h2>${deviceList(home, elsewhere, circuits)}</section>` : ''}
 ${loose.length > 0 ? `<section class="board card"><h2>Circuits without a known breaker</h2><ul class="circuits details">${loose.map(c => circuitItem(home, c)).join('')}</ul></section>` : ''}
-${devices.length > 0 ? `<p class="legend">${verifiedMark(true)} verified, with all its circuits ${verifiedMark(false)} not verified</p>` : ''}`;
+${devices.length > 0 ? legend() : ''}`;
 }
 
 /** The breakers whose own circuits serve one of the places. What is above them would stand in every room. */

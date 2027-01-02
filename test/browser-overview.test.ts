@@ -92,6 +92,16 @@ test('the progress of the modules comes back when the choice is cleared', async 
   expect(await page.locator('.modules').isVisible()).toBe(true);
 });
 
+test('explains its marks, and says how to begin', async () => {
+  await open('index.html');
+  expect(await page.getByText('Choose a room on the plan.').isVisible()).toBe(true);
+  await open('index.html#loc-living-room');
+  expect(await page.getByText('Choose a room on the plan.').isVisible()).toBe(false);
+  expect(await about().locator('.legend').innerText()).toMatch(/verified[\s\S]*not verified/);
+  const [room, plan] = await Promise.all([about().boundingBox(), page.locator('.plan-card').boundingBox()]);
+  expect(room?.y).toBe(plan?.y);
+});
+
 test('without a script the summaries of all rooms are visible', async () => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();

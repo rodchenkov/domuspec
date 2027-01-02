@@ -28,7 +28,7 @@ ${plan ? `<div class="sheet">${preparePlanSvg(plan, `Plan: ${name}`)}</div>` : `
   });
   return `<section class="plan-card card${several ? ' has-switch' : ''}"><div class="plan-head"><h2>Plan</h2>${several ? `<div class="switch">${buttons.join('')}</div>` : ''}</div>
 ${pictures.join('\n')}
-<div class="plan-choice"><button type="button" id="plan-chosen" hidden></button><p id="plan-note" role="status"></p></div></section>`;
+<div class="plan-choice"><p class="hint">Choose a room on the plan.</p><button type="button" id="plan-chosen" hidden></button><p id="plan-note" role="status"></p></div></section>`;
 }
 
 export function planData(home: Home, links: PlanLink[], floors: Floor[]): PlanData {

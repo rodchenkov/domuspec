@@ -52,6 +52,7 @@
       items.find(i => i.dataset.item === part.dataset.detailsOf)?.setAttribute('aria-expanded', String(isOpen));
     }
     for (const about of abouts) about.classList.toggle('is-shown', about.dataset.about === id);
+    document.documentElement.classList.toggle('has-choice', id !== '');
     document.documentElement.classList.toggle('has-room', id !== '' && !link);
     for (const section of sections) section.hidden = id ? !isAbout(section, id) : hiddenAtFirst.has(section);
 

@@ -104,7 +104,8 @@ footer { padding-top: 0; color: var(--quiet); font-size: .85rem; overflow-wrap: 
 .columns:has(.walls) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 .has-room .modules { display: none; }
 .about { overflow: hidden; }
-.about + .about { margin-top: 1rem; }
+.about { margin-bottom: 1rem; }
+.about .legend { margin: 0; padding: .7rem 1rem; border-top: 1px solid var(--line); }
 .about > h2 { padding: .9rem 1rem .75rem; font-size: 1.25rem; }
 .row.is-wall { grid-template-columns: minmax(0, 1fr) auto 20px; }
 .summary-note { padding: .7rem 1rem; border-top: 1px solid var(--line); color: var(--quiet); }
@@ -176,7 +177,9 @@ figcaption { margin-bottom: .4rem; }
 .plan mask :is(rect, path, polygon, ellipse) { fill: #000000 !important; stroke: none !important; }
 .plan mask .is-open :is(rect, path, polygon, ellipse) { fill: #ffffff !important; }
 .plan mask :is(text, image) { display: none; }
-#plan-note { color: var(--quiet); font-size: .9rem; }
+.hint { display: none; }
+.js:not(.has-choice) .hint { display: block; }
+:is(.hint, #plan-note) { color: var(--quiet); font-size: .9rem; }
 /* Names, walls and furniture lie above the rooms. Clicks go through them to the room. */
 .js .plan * { pointer-events: none; }
 .js .plan [data-cell-id^="loc-"], .js .plan [data-cell-id^="loc-"] * { pointer-events: all; }

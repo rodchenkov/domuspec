@@ -19,6 +19,9 @@ export function icon(name: IconName): string {
 export const LOGO = '<svg class="logo" aria-hidden="true" viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#0b6e75"/>'
   + '<path d="M7 7h16v16h-6M12 23H7V7M7 14h8M15 14v3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="square"/></svg>';
 
+/** One line below a list with marks. */
+export const legend = () => `<p class="legend">${verifiedMark(true)} verified, with everything in it ${verifiedMark(false)} not verified</p>`;
+
 /** A tick, or a dashed circle for what nobody verified. */
 export function verifiedMark(verified: boolean): string {
   const picture = verified ? icon('check') : '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3.6 2.7"/></svg>';
