@@ -36,6 +36,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # A change in src/ needs a new version, otherwise it is merged but never released.
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            echo "$version is a new version."
+          elif git diff --quiet "v$version" HEAD -- src; then
+            echo "src/ is the same as in v$version."
+          else
+            git diff --stat "v$version" HEAD -- src
+            echo "::error::src/ changed, but v$version is released already. Raise the version, see CONTRIBUTING.md."
+            exit 1
+          fi
+
   # Releases the version in package.json, unless it has a tag already. See CONTRIBUTING.md.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
