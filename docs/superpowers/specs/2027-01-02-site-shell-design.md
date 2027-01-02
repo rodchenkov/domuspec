@@ -54,6 +54,9 @@ Phone: header, title, plan, content. The sections are in a bar at the bottom of 
   The problems open as a list. Without problems there is no button
 - **Menu:** the overview and the modules that have a page and are in this home. The current one is marked. **No rooms in the
   menu:** the owner rejected that
+- **Collapsing the menu:** a button at the left of the header, as in Home Assistant. Collapsed, the menu shows only icons, and
+  they are larger than in the open menu. The owner chose this over a menu without a button. The name of a section appears
+  beside its icon on hover and on keyboard focus
 - **Plan:** the same card in every section, one floor at a time, with a switch. The chosen room is named under it, with a
   button that clears it. The list of rooms is gone. The plan stays in view while the content scrolls
 
@@ -80,6 +83,13 @@ electrical work stays on top.
   for all rooms on the plan, and the script shows the chosen one. A new module takes part by adding its own summary
 
 ## Calls made while writing
+
+Menu:
+
+- The browser remembers whether the menu is collapsed. Where it cannot, for example in some browsers when a file is opened
+  directly, the menu starts as on the first visit: open on a wide screen, collapsed on a medium one
+- Screen readers always get the names. A phone has the bar at the bottom with names, and no button
+- Without the script the menu is open and there is no button
 
 Choosing:
 
