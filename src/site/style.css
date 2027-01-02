@@ -95,14 +95,10 @@ footer { padding-top: 0; color: var(--quiet); font-size: .85rem; overflow-wrap: 
   .page, footer { padding: 1rem .9rem; }
   h1 { font-size: 1.45rem; }
 }
-.columns { display: grid; gap: 1.5rem; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 1.25rem; }
 .columns > * { min-width: 0; overflow-wrap: anywhere; }
-@media (min-width: 56rem) {
-  .columns { grid-template-columns: minmax(20rem, 2fr) 3fr; align-items: start; }
-  .items + .floors { position: sticky; top: calc(var(--top) + 1rem); max-height: calc(100vh - var(--top) - 2rem); overflow: auto; }
-}
 .modules ul, .devices, .circuits { display: grid; gap: .75rem; margin-top: .75rem; }
-.module, .device, figure { background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
+.module, .device { background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
 .state { display: inline-block; padding: 0 .55rem; border-radius: 1rem; background: var(--line); font-size: .9rem; }
 .state.is-in-progress { background: var(--warn-ground); color: var(--warn-ink); }
 .state.is-filled { background: var(--tint); }
@@ -124,21 +120,44 @@ button { font: inherit; font-weight: 600; text-align: left; color: var(--ink); b
 button:hover { border-color: var(--accent); }
 button.is-selected { background: var(--select); color: var(--on-select); border-color: #b7851b; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.floors { display: grid; gap: 1rem; }
-.plan { display: block; width: 100%; height: auto; max-height: 75vh; }
-.items + .floors .plan { max-height: 42vh; }
-.items + .floors [data-cell-id^="loc-"] { cursor: pointer; }
+.plan-card { position: sticky; top: calc(var(--top) + 1rem); z-index: 1; padding: .9rem 1rem 1rem; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.plan-head .switch { min-width: 0; }
+.has-chosen::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-left: .4rem; border-radius: 50%; background: var(--select); box-shadow: 0 0 0 1px var(--unsure); }
+figure + figure { margin-top: 1rem; }
+figcaption { margin-bottom: .4rem; }
+.js .has-switch :is(figure:not(.is-shown), figcaption) { display: none; }
+/* The colours of the plan belong to its owner, so it stays on white in both themes. */
+.sheet { padding: .5rem; border-radius: .4rem; background: #ffffff; color-scheme: light; }
+.plan { display: block; width: 100%; height: auto; max-height: calc(100vh - var(--top) - 11rem); min-height: 8rem; }
+.js .plan [data-cell-id^="loc-"] { cursor: pointer; }
+.plan [data-cell-id^="loc-"]:focus-visible { outline: 3px solid #0b6e75; outline-offset: -1px; }
+.plan-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; min-height: 2.3rem; margin-top: .75rem; }
+#plan-chosen { padding: .3rem .85rem; border: 0; border-radius: 1.5rem; background: var(--select); color: var(--on-select); }
+#plan-chosen::after { content: "\00d7" / ""; margin-left: .5rem; }
+.js :is([data-about], [data-details-of]):not(.is-shown) { display: none; }
+@media (max-width: 960px) {
+  .columns { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .plan-card { order: -1; top: var(--top); padding: .6rem .75rem; }
+  .plan-head { margin-bottom: .5rem; }
+  .plan { max-height: 210px; min-height: 0; }
+  .plan-choice { margin-top: .5rem; }
+  [data-item] { scroll-margin-top: 22rem; }
+}
+@media (max-height: 599px) {
+  .plan-card { position: static; }
+  [data-item] { scroll-margin-top: 0; }
+}
 /* A selected room turns white, and the layer above the plan colours it together with the furniture in it. */
 .plan .is-highlighted :is(rect, path, polygon, ellipse) { fill: #ffffff !important; }
 .plan .highlight { fill: var(--select); mix-blend-mode: multiply; pointer-events: none; }
 .plan mask :is(rect, path, polygon, ellipse) { fill: #000000 !important; stroke: none !important; }
 .plan mask .is-open :is(rect, path, polygon, ellipse) { fill: #ffffff !important; }
 .plan mask :is(text, image) { display: none; }
-#plan-note { min-height: 1.5rem; color: var(--warn-ink); }
-.rooms { display: flex; flex-wrap: wrap; gap: .4rem; }
+#plan-note { color: var(--quiet); font-size: .9rem; }
 /* Names, walls and furniture lie above the rooms. Clicks go through them to the room. */
-.items + .floors .plan * { pointer-events: none; }
-.items + .floors .plan [data-cell-id^="loc-"], .items + .floors .plan [data-cell-id^="loc-"] * { pointer-events: all; }
+.js .plan * { pointer-events: none; }
+.js .plan [data-cell-id^="loc-"], .js .plan [data-cell-id^="loc-"] * { pointer-events: all; }
 .walls + .walls { margin-top: 1.5rem; }
 .wall { margin-top: .75rem; background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
 .opening-mark { margin-top: .4rem; }
@@ -155,4 +174,3 @@ button.is-selected { background: var(--select); color: var(--on-select); border-
 .wall-drawing .chain { stroke: var(--quiet); stroke-width: 1px; }
 .wall-drawing text.is-unverified { fill: #6b7785; }
 .wall-drawing rect.is-unverified { stroke: #8a96a3; stroke-dasharray: 5 4; }
-@media (min-width: 56rem) { .columns:has(.walls) { grid-template-columns: 3fr 2fr; } }

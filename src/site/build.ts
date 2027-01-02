@@ -4,11 +4,11 @@ import { loadHome } from '../core/load.js';
 import { checkHome } from '../core/rules.js';
 import type { Finding, Home, Module, Progress } from '../core/types.js';
 import { modules } from '../modules/index.js';
-import { type Floor, loadFloors, roomsOfFloor } from '../modules/plan/index.js';
+import { type Floor, loadFloors } from '../modules/plan/index.js';
 import { type Entry, frame, missingList, pageHead, withNames } from './frame.js';
 import { escapeHtml, layout } from './html.js';
+import { planCard, planData } from './plan-card.js';
 import { settingsPage } from './settings.js';
-import { preparePlanSvg, resolveShape } from './svg.js';
 
 const SCRIPT = readFileSync(new URL('./client.js', import.meta.url), 'utf8');
 
@@ -25,7 +25,12 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
   ];
   const framed = (current: string, content: string) => frame({ homeName: home.config.name, current, entries, findings, content });
 
-  const pages = new Map([['index.html', layout({ title: home.config.name, body: framed('index.html', homePage(home, floors, present)) })]]);
+  const pages = new Map([['index.html', layout({
+    title: home.config.name,
+    body: framed('index.html', homePage(home, floors, present)),
+    scripts: [SCRIPT],
+    data: planData(home, [], floors),
+  })]]);
   for (const module of present) {
     if (!module.page) continue;
     const name = pageName(module);
@@ -33,7 +38,7 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
       title: `${module.title} - ${home.config.name}`,
       body: framed(name, modulePage(home, module, floors)),
       scripts: [SCRIPT],
-      data: planData(home, module, floors),
+      data: planData(home, module.planLinks(home), floors),
     }));
   }
 
@@ -48,13 +53,12 @@ export function buildSite(root: string, outDir = join(root, 'site')): { findings
 }
 
 const pageName = (module: Module) => `${module.id}.html`;
-const nameOf = (home: Home, id: string) => String(home.records.find(r => r.list === 'locations' && r.id === id)?.data.name ?? id);
 
 function homePage(home: Home, floors: Floor[], present: Module[]): string {
   return `${pageHead('Overview')}
 <div class="columns">
 <section class="modules"><ul>${present.map(m => moduleCard(m, progressOf(home, m))).join('\n')}</ul></section>
-<section class="floors">${planPictures(home, floors) || '<p>There is no plan yet.</p>'}</section>
+${planCard(home, floors)}
 </div>`;
 }
 
@@ -75,37 +79,6 @@ function modulePage(home: Home, module: Module, floors: Floor[]): string {
   return `${pageHead(module.title, progress)}
 <div class="columns">
 <section class="items">${progress.state === 'not-started' ? '<p>Nothing is recorded yet.</p>' : module.page?.(home) ?? ''}</section>
-<section class="floors"><p id="plan-note" role="status"></p>${planPictures(home, floors)}${roomList(home, floors)}</section>
+${planCard(home, floors)}
 </div>`;
-}
-
-function planPictures(home: Home, floors: Floor[]): string {
-  return floors.map(({ entry, plan, problem }) => {
-    const name = nameOf(home, entry.location);
-    return `<figure><figcaption>${escapeHtml(name)}</figcaption>
-${plan ? preparePlanSvg(plan, `Plan: ${name}`) : `<p>${escapeHtml(problem)}</p>`}</figure>`;
-  }).join('\n');
-}
-
-/** The same rooms as on the plan, for the keyboard and for small screens. */
-function roomList(home: Home, floors: Floor[]): string {
-  const rooms = floors.flatMap(({ entry, plan }) => roomsOfFloor(home, entry.location).filter(r => plan?.shapes.some(s => s.id === r.id)));
-  if (rooms.length === 0) return '';
-  return `<h2>Rooms</h2><ul class="rooms">${rooms.map(({ id }) =>
-    `<li><button type="button" data-room="${escapeHtml(id)}" aria-pressed="false">${escapeHtml(nameOf(home, id))}</button></li>`).join('')}</ul>`;
-}
-
-function planData(home: Home, module: Module, floors: Floor[]): Record<string, { shapes: string[]; notes: string[] }> {
-  const drawn = new Set(floors.flatMap(f => f.plan?.shapes.map(s => s.id) ?? []));
-  return Object.fromEntries(module.planLinks(home).map(({ itemId, locations, note }) => {
-    const shapes = new Set<string>();
-    const notes = note ? [note] : [];
-    for (const location of locations) {
-      const shape = resolveShape(home, location, drawn);
-      if (shape) shapes.add(shape);
-      if (shape === location) continue;
-      notes.push(`'${nameOf(home, location)}' is not on the plan${shape ? `; it is in '${nameOf(home, shape)}'` : ''}.`);
-    }
-    return [itemId, { shapes: [...shapes], notes }];
-  }));
 }

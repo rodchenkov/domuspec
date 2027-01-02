@@ -60,7 +60,7 @@ function roomsWithWalls(home: Home): string[] {
 function planLinks(home: Home): PlanLink[] {
   return wallsOf(home).filter(isActive).map(({ id, room }) => room === 'TBD'
     ? { itemId: id, locations: [], note: 'It is not recorded in which room this wall is.' }
-    : { itemId: id, locations: [room] });
+    : { itemId: id, locations: [room], room });
 }
 
 export const wallsModule: Module = {

@@ -36,8 +36,8 @@
   document.addEventListener('click', event => { if (!problems?.contains(/** @type {Node} */ (event.target))) problems?.removeAttribute('open'); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') problems?.removeAttribute('open'); });
 
-  // A page without a plan passes the room on as it came.
-  if (location.hash.startsWith('#loc-')) {
-    for (const link of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.menu a'))) link.hash = location.hash;
+  // A page without a plan passes the room on as it came. With a plan, client.js does it.
+  if (!document.getElementById('plan-data') && location.hash.startsWith('#loc-')) {
+    for (const link of document.querySelectorAll('.menu a')) link.setAttribute('href', `${link.getAttribute('href')}${location.hash}`);
   }
 })();

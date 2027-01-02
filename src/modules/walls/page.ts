@@ -72,6 +72,6 @@ function missingBoxes({ openings = [] }: Wall, hasDrawing: boolean): string[] {
 /** Only active walls can be selected, because only they have a link to the plan. */
 function nameOf({ id, name, record }: Wall): string {
   const { status } = record.data;
-  if (status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" aria-pressed="false">${escapeHtml(name)}</button>`;
+  if (status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" data-name="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)}</button>`;
   return `<span class="inactive">${escapeHtml(name)} (${escapeHtml(status)})</span>`;
 }

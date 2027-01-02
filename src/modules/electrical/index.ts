@@ -39,7 +39,8 @@ function planLinks(home: Home): PlanLink[] {
       const note = circuits.length === 0 ? 'No circuits are recorded behind this device.'
         : locations.length === 0 ? 'It is not recorded which rooms the circuits behind this device serve.'
           : open > 0 ? `The rooms of ${open} of the ${circuits.length} circuits behind this device are not fully recorded.` : undefined;
-      return link(device.id, locations, note);
+      const own = circuits.filter(c => c.data.protective_device === device.id);
+      return { ...link(device.id, locations, note), parts: own.map(c => c.id) };
     }),
     ...recordsOf(home, 'circuits').filter(isActive).map(circuit => {
       const locations = locationsOf([circuit]);

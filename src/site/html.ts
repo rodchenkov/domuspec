@@ -29,7 +29,7 @@ export function layout({ title, body, scripts = [], data }: { title: string; bod
 <body>
 ${body}
 <footer>${escapeHtml(BUILD_LABEL)}</footer>
-${data ? `<script type="application/json" id="plan-links">${json}</script>\n` : ''}${[...scripts, PAGE].map(script => `<script>${script}</script>`).join('\n')}
+${data ? `<script type="application/json" id="plan-data">${json}</script>\n` : ''}${[...scripts, PAGE].map(script => `<script>${script}</script>`).join('\n')}
 </body>
 </html>
 `;

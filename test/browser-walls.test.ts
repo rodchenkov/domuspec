@@ -42,7 +42,13 @@ afterEach(async () => {
 const visible = () => page.$$eval('[data-walls-of]', all => all.filter(s => (s as HTMLElement).offsetParent !== null).map(s => s.getAttribute('data-walls-of')).sort());
 const highlighted = () => page.$$eval('.plan .is-highlighted', shapes => shapes.map(s => s.getAttribute('data-cell-id')));
 const note = () => page.textContent('#plan-note');
-const room = (id: string) => page.locator(`[data-room="${id}"]`);
+/** Near the lower left corner: the upper one of the living room belongs to the entrance. */
+const room = (id: string) => ({
+  click: async () => {
+    const shape = page.locator(`.plan [data-cell-id="${id}"]`);
+    await shape.click({ position: { x: 5, y: ((await shape.boundingBox())?.height ?? 0) - 5 } });
+  },
+});
 
 test('a selected room shows only its own walls, and a second click shows all again', async () => {
   expect(await visible()).toEqual(['loc-kitchen', 'loc-living-room']);
@@ -64,6 +70,7 @@ test('a room without walls says so, or says where they are', async () => {
   expect(await visible()).toEqual(['loc-pantry']);
   expect(await page.textContent('[data-walls-of="loc-pantry"]')).toContain("This room is inside 'Kitchen'. Its walls are recorded there.");
   expect(await note()).toBe('');
+  await page.locator('[data-floor]', { hasText: 'Upper floor' }).click();
   await room('loc-study').click();
   expect(await page.textContent('[data-walls-of="loc-study"]')).toContain('No walls are recorded for this room.');
   expect(await note()).toBe('');

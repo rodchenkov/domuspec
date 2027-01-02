@@ -30,7 +30,7 @@ function build(overrides: Record<string, string> = {}) {
   const read = (name: string) => readFileSync(join(root, 'site', name), 'utf8');
   return { root, result, read, index: read('index.html') };
 }
-const links = (html: string) => JSON.parse(html.match(/<script type="application\/json" id="plan-links">(.*?)<\/script>/s)?.[1] ?? 'null');
+const planData = (html: string) => JSON.parse(html.match(/<script type="application\/json" id="plan-data">(.*?)<\/script>/s)?.[1] ?? 'null');
 
 test('shows every module with its state, numbers and what is missing', () => {
   const { index } = build();
@@ -70,6 +70,21 @@ test('builds without a plan', () => {
   const index = readFileSync(join(root, 'site/index.html'), 'utf8');
   expect(index).toMatch(/Floor plan[\s\S]*not started/);
   expect(readFileSync(join(root, 'site/electrical.html'), 'utf8')).toContain('Breaker A');
+});
+
+test('one floor needs no switch, and no plan is said on every page', () => {
+  expect(build().read('electrical.html')).not.toContain('data-floor=');
+  const root = validHome();
+  buildSite(root);
+  for (const name of ['index.html', 'walls.html', 'electrical.html']) expect(readFileSync(join(root, 'site', name), 'utf8')).toContain('There is no plan yet.');
+});
+
+test('a plan that cannot be read leaves its reason, and the other floor', () => {
+  const two = config().replace('floors: [', 'floors: [{ location: loc-garden, file: plan/broken.drawio.svg, verification: assumed, source: owner, checked_on: 2027-01-01 }, ');
+  const { read } = build({ 'home.yaml': two, 'plan/broken.drawio.svg': '<svg' });
+  const page = read('electrical.html');
+  expect(page).toMatch(/data-floor-of="loc-garden"[\s\S]*?<p>[^<]+<\/p>/);
+  expect(page).toContain('data-cell-id="loc-a"');
 });
 
 test('shows errors on top and still builds', () => {
@@ -119,7 +134,7 @@ test('writes "not recorded" for what is unknown or left out', () => {
   const page = build({ 'inventory/electrical.yaml': ELECTRICAL.replace(',"rating":"B16"', '') }).read('electrical.html');
   expect(page).toContain('rating not recorded');
   expect(page).toContain('cable not recorded');
-  expect(page).not.toMatch(/undefined|TBD/);
+  expect(page.replace(/<script>[\s\S]*?<\/script>/g, '')).not.toMatch(/undefined|TBD/);
 });
 
 test('every page ends with the build number', () => {
@@ -140,13 +155,14 @@ test('links items to shapes and explains what the plan cannot show', () => {
   const page = build({
     'inventory/electrical.yaml': ELECTRICAL.replace('circuits:\n', `${list('x', device('pd-main', '1')).replace('x:\n', '')}circuits:\n`),
   }).read('electrical.html');
-  const data = links(page);
+  const { links: data, names } = planData(page);
   expect(data['circ-a']).toEqual({ shapes: ['loc-a'], notes: ["'Cabinet' is not on the plan; it is in 'Спальня <2>'."] });
   expect(data['circ-b']).toEqual({ shapes: [], notes: ["'Garden' is not on the plan."] });
   expect(data['circ-c']).toEqual({ shapes: [], notes: ['It is not recorded which rooms this circuit serves.'] });
-  expect(data['pd-main']).toEqual({ shapes: [], notes: ['No circuits are recorded behind this device.'] });
+  expect(data['pd-main']).toEqual({ shapes: [], notes: ['No circuits are recorded behind this device.'], parts: [] });
+  expect(data['pd-a'].parts).toEqual(['circ-a']);
+  expect(names).toEqual({ 'loc-a': 'Спальня <2>' });
   for (const id of ['pd-a', 'circ-a']) expect(page).toContain(`data-item="${id}"`);
-  expect(page).toContain('data-room="loc-a"');
 });
 
 test('needs no other file or server, and allows only its own script', () => {
@@ -168,5 +184,5 @@ test('needs no other file or server, and allows only its own script', () => {
 test('data cannot end the script block', () => {
   const { read } = build({ 'inventory/locations.yaml': list('locations', HOME, room('loc-a', { name: '</script><b>' }), { id: 'loc-cabinet', name: 'C', kind: 'spot', parent: 'loc-a' }, { id: 'loc-garden', name: 'G', kind: 'outdoor', parent: 'loc-home' }) });
   expect(read('electrical.html')).not.toContain('</script><b>');
-  expect(links(read('electrical.html'))['circ-a'].notes[0]).toContain('</script><b>');
+  expect(planData(read('electrical.html')).links['circ-a'].notes[0]).toContain('</script><b>');
 });

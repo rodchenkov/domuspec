@@ -39,6 +39,10 @@ const selected = () => page.$$eval('[data-item].is-selected', items => items.map
 const note = () => page.textContent('#plan-note');
 const item = (id: string) => page.locator(`[data-item="${id}"]`);
 
+/** Rooms are chosen on the plan, on the floor that is visible. */
+const showFloor = (name: string) => page.locator('[data-floor]', { hasText: name }).click();
+const clickRoom = (id: string) => page.locator(`.plan [data-cell-id="${id}"]`).click({ position: { x: 5, y: 5 } });
+
 const SELECTED = [255, 209, 102];
 
 /** The colour that a person sees near the upper left corner of a room, away from its walls and its name. */
@@ -89,23 +93,24 @@ test('furniture above a room does not hide the highlight', async () => {
 });
 
 test('a room that lies inside the selected one is not highlighted with it', async () => {
-  await page.locator('[data-room="loc-kitchen"]').click();
+  await clickRoom('loc-kitchen');
   expectColor(await colorIn('loc-kitchen'), SELECTED);
   expectColor(await colorIn('loc-pantry'), [245, 245, 245]);
-  await page.locator('[data-room="loc-pantry"]').click();
+  await clickRoom('loc-pantry');
   expectColor(await colorIn('loc-kitchen'), [245, 245, 245]);
   expectColor(await colorIn('loc-pantry'), SELECTED);
 });
 
-test('rooms on two floors are highlighted at the same time', async () => {
+test('rooms on both floors of a device are highlighted', async () => {
   await item('pd-main-switch').click();
   expectColor(await colorIn('loc-pantry'), SELECTED);
+  await showFloor('Upper floor');
   expectColor(await colorIn('loc-bathroom'), SELECTED);
 });
 
 test('the highlight is in the right place when the drawing is scaled', async () => {
   await page.$eval('.plan:has([data-cell-id="loc-kitchen"]) [data-cell-id="0"]', group => group.setAttribute('transform', 'translate(900 700) scale(0.5)'));
-  await page.locator('[data-room="loc-kitchen"]').click();
+  await clickRoom('loc-kitchen');
   expectColor(await colorIn('loc-kitchen'), SELECTED);
 });
 
@@ -125,18 +130,17 @@ test('a second click clears the selection', async () => {
   expect(await note()).toBe('');
 });
 
-test('a room shows its circuits, from the plan and from the list', async () => {
-  const expected = ['circ-bathroom', 'circ-upper-floor-lights', 'pd-bathroom', 'pd-main-switch', 'pd-rcd-upper-floor', 'pd-upper-floor-lights'];
-  await page.locator('.plan [data-cell-id="loc-bathroom"]').click({ position: { x: 5, y: 5 } });
-  expect(await selected()).toEqual(expected);
+test('a room shows its circuits and their breakers, and a second click clears it', async () => {
+  await showFloor('Upper floor');
+  await clickRoom('loc-bathroom');
+  expect(await selected()).toEqual(['circ-bathroom', 'circ-upper-floor-lights', 'pd-bathroom', 'pd-upper-floor-lights']);
   expect(await highlighted()).toEqual(['loc-bathroom']);
-  await page.locator('[data-room="loc-bathroom"]').click();
+  await clickRoom('loc-bathroom');
   expect(await selected()).toEqual([]);
-  await page.locator('[data-room="loc-bathroom"]').click();
-  expect(await selected()).toEqual(expected);
 });
 
 test('a name on the plan selects its room', async () => {
+  await showFloor('Upper floor');
   // Forced, because the click is meant for the room under the name.
   await page.locator('.plan text', { hasText: 'Bedroom' }).click({ force: true });
   expect(await highlighted()).toEqual(['loc-bedroom']);
@@ -145,7 +149,7 @@ test('a name on the plan selects its room', async () => {
 test('a device with nothing behind it says so', async () => {
   await item('pd-surge-protection').click();
   expect(await highlighted()).toEqual([]);
-  expect(await note()).toBe('No circuits are recorded behind this device.');
+  expect(await note()).toBe("No circuits are recorded behind this device.");
 });
 
 test('works with the keyboard', async () => {

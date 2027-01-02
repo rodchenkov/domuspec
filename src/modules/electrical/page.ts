@@ -46,7 +46,7 @@ function circuitItem(home: Home, circuit: RecordEntry): string {
 /** Only active items can be selected, because only they have a link to the plan. */
 function nameOf({ id, data }: RecordEntry): string {
   const name = escapeHtml(data.name ?? id);
-  if (data.status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" aria-pressed="false">${name}</button>`;
+  if (data.status === 'active') return `<button type="button" data-item="${escapeHtml(id)}" data-name="${name}" aria-pressed="false">${name}</button>`;
   return `<span class="inactive">${name} (${escapeHtml(data.status)})</span>`;
 }
 

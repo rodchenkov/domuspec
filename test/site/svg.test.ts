@@ -11,7 +11,7 @@ test('removes the drawing, scripts, handlers and outside links', () => {
     <style>@import "https://example.com/c.css";</style>`);
   const result = preparePlanSvg(readPlan(svg), 'Plan of A');
   for (const bad of ['mxfile', 'content=', 'script', 'steal', 'example.com', 'onclick']) expect(result).not.toContain(bad);
-  for (const good of ['data-cell-id="loc-a"', 'data:image/png', 'Link', 'url(#local)', 'viewBox', 'aria-label="Plan of A"']) expect(result).toContain(good);
+  for (const good of ['data-cell-id="loc-a"', 'data:image/png', 'Link', 'url(#local)', 'viewBox', 'aria-label="Plan of A"', 'role="group"']) expect(result).toContain(good);
 });
 
 test('a location without a shape uses its nearest parent', () => {

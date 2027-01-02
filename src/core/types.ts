@@ -81,6 +81,10 @@ export interface PlanLink {
   locations: string[];
   /** Why there are no locations. */
   note?: string;
+  /** Items inside this one. A chosen room marks this item only when it marks one of them. */
+  parts?: string[];
+  /** The one room to which the item belongs. It stays chosen in the next section. */
+  room?: string;
 }
 
 export interface Module {
