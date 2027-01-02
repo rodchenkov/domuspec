@@ -3,6 +3,7 @@ import { activeRooms, ancestors } from '../../core/locations.js';
 import { recordError, sourceProblems } from '../../core/rules.js';
 import type { Finding, Home, Module, PlanLink, Progress } from '../../core/types.js';
 import { isMapping } from '../../core/yaml.js';
+import { wallsPage } from './page.js';
 import { type Box, isKnown, type Size, type Wall, wallsOf } from './records.js';
 import { ACCEPTED_SOURCES, wallsRegistry } from './schema.js';
 
@@ -111,6 +112,7 @@ export const wallsModule: Module = {
   registries: [wallsRegistry],
   check,
   progress,
+  page: wallsPage,
   planLinks,
   guide: fileURLToPath(new URL('./guide.md', import.meta.url)),
 };

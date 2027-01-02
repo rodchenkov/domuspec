@@ -57,7 +57,7 @@ function readOpening(data: Record<string, unknown>, wallVerified: boolean): Open
   };
 }
 
-export function isKnown(box: Box): box is KnownBox {
+export function isKnown<T extends Box>(box: T): box is T & KnownBox {
   return [box.from, box.to, box.bottom, box.top].every(value => value !== undefined);
 }
 

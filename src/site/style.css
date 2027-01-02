@@ -70,3 +70,19 @@ button.is-selected { background: var(--select); border-color: #b7851b; }
 /* Names, walls and furniture lie above the rooms. Clicks go through them to the room. */
 .items + .floors .plan * { pointer-events: none; }
 .items + .floors .plan [data-cell-id^="loc-"], .items + .floors .plan [data-cell-id^="loc-"] * { pointer-events: all; }
+.walls + .walls { margin-top: 1.5rem; }
+.wall { margin-top: .75rem; background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: .9rem 1rem; }
+.opening-mark { margin-top: .4rem; }
+/* The numbers at the ends of a wall stand outside the picture. */
+.drawing { padding: .5rem 13% .5rem 6%; }
+.wall-drawing { display: block; height: auto; overflow: visible; }
+.wall-drawing text { fill: var(--ink); font-variant-numeric: tabular-nums; }
+.wall-drawing :is(rect, path) { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.wall-drawing .wall-face { fill: #f4f6f7; }
+.wall-drawing .opening { fill: var(--paper); }
+.wall-drawing .door { fill: #efe3d3; }
+.wall-drawing .window { fill: #d8ecf8; }
+.wall-drawing .chain { stroke: var(--quiet); stroke-width: 1px; }
+.wall-drawing text.is-unverified { fill: #6b7785; }
+.wall-drawing rect.is-unverified { stroke: #8a96a3; stroke-dasharray: 5 4; }
+@media (min-width: 56rem) { .columns:has(.walls) { grid-template-columns: 3fr 2fr; } }
