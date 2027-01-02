@@ -55,8 +55,7 @@ Phone: header, title, plan, content. The sections are in a bar at the bottom of 
 - **Header:** the logo and the name of the home, which lead to the overview, and the problems in the files. It stays in view.
   The problems open as a list. Without problems there is no button
 - **Menu:** the overview and the modules that have a page and are in this home. The current one is marked. At the bottom of the
-  menu, apart from them, are the settings. **No rooms in the
-  menu:** the owner rejected that
+  menu, apart from them, are the settings, with a gear as their icon. **No rooms in the menu:** the owner rejected that
 - **Collapsing the menu:** a button at the left of the header, as in Home Assistant. Collapsed, the menu shows only icons, and
   they are larger than in the open menu. The owner chose this over a menu without a button. The name of a section appears
   beside its icon on hover and on keyboard focus
