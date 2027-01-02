@@ -66,6 +66,7 @@ function planLinks(home: Home): PlanLink[] {
 export const wallsModule: Module = {
   id: 'walls',
   title: 'Walls',
+  icon: 'wall',
   registries: [wallsRegistry],
   check,
   progress,

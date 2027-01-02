@@ -49,6 +49,20 @@ test('lists modules that are not in this home, and removes their old page', () =
   expect(readdirSync(join(root, 'site')).sort()).toEqual(['index.html', 'mine.txt']);
 });
 
+test('every page leads to every section of this home', () => {
+  const { root, read } = build();
+  const pages = ['index.html', 'walls.html', 'electrical.html'];
+  for (const page of pages) for (const other of pages) expect(read(page)).toContain(`href="${other}"`);
+  writeFileSync(join(root, 'home.yaml'), config('  walls: absent\n'));
+  buildSite(root);
+  for (const page of ['index.html', 'electrical.html']) expect(read(page)).not.toContain('walls.html');
+});
+
+test('what is missing names rooms by their names', () => {
+  const { index, read } = build({ 'inventory/walls.yaml': list('walls', { id: 'wall-a', room: 'TBD', length: 1000, height: 2600, openings: [] }) });
+  for (const page of [index, read('walls.html')]) expect(page).toContain('Rooms without walls: Спальня &#60;2&#62;');
+});
+
 test('builds without a plan', () => {
   const root = validHome({ 'inventory/electrical.yaml': ELECTRICAL });
   buildSite(root);

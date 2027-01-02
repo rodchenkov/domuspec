@@ -126,6 +126,7 @@ function progress(home: Home): Progress {
 export const planModule: Module = {
   id: 'plan',
   title: 'Floor plan',
+  icon: 'home',
   registries: [],
   check,
   progress,

@@ -46,6 +46,7 @@ export function validHome(overrides: Record<string, string> = {}, folder?: strin
 export const pipes: Module = {
   id: 'pipes',
   title: 'Pipes',
+  icon: 'wall',
   registries: [{
     file: 'inventory/pipes.yaml',
     lists: [{

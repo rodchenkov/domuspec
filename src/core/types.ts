@@ -1,3 +1,5 @@
+import type { IconName } from '../site/icons.js';
+
 export type Source = 'on-site' | 'system' | 'owner' | 'photo' | 'told';
 
 export interface Finding {
@@ -84,6 +86,8 @@ export interface PlanLink {
 export interface Module {
   id: string;
   title: string;
+  /** Stands beside the title in the menu. */
+  icon: IconName;
   registries: RegistryDef[];
   check(home: Home): Finding[];
   /** Never called for a module that is absent. */

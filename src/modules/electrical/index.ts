@@ -93,6 +93,7 @@ function progress(home: Home): Progress {
 export const electricalModule: Module = {
   id: 'electrical',
   title: 'Electrical',
+  icon: 'lightning-bolt',
   registries: [electricalRegistry],
   check,
   progress,
